@@ -89,7 +89,7 @@
       border: 1px solid var(--accent-color);
       border-radius: 16px;
       padding: 24px;
-      max-width: 480px;
+      max-width: 520px;
       width: 100%;
       box-shadow: 0 10px 25px var(--accent-glow);
       text-align: center;
@@ -128,6 +128,122 @@
       color: var(--card-bg);
       box-shadow: 0 0 12px var(--accent-color);
     }
+    /* Resource Browser Styles */
+    .resource-browser {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px dashed var(--btn-border);
+      text-align: left;
+    }
+    .resource-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .resource-title {
+      font-size: 0.85rem;
+      color: var(--accent-color);
+      font-weight: bold;
+      letter-spacing: 0.8px;
+    }
+    .resource-count {
+      font-size: 0.7rem;
+      color: var(--badge-bg);
+      background: rgba(0, 0, 0, 0.3);
+      padding: 2px 8px;
+      border-radius: 4px;
+      border: 1px solid var(--badge-bg);
+    }
+    .category-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 12px;
+    }
+    .cat-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--btn-border);
+      color: var(--muted-text);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.7rem;
+      cursor: pointer;
+      white-space: nowrap;
+      font-family: monospace;
+      transition: all 0.2s ease;
+    }
+    .cat-pill.active, .cat-pill:hover {
+      background: var(--accent-color);
+      color: var(--card-bg);
+      font-weight: bold;
+      box-shadow: 0 0 8px var(--accent-color);
+    }
+    .resource-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .resource-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .resource-card:hover {
+      border-color: var(--accent-color);
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px var(--accent-glow);
+    }
+    .resource-card.selected {
+      border-color: var(--badge-bg);
+      background: rgba(57, 255, 20, 0.12);
+    }
+    .resource-icon {
+      font-size: 1.5rem;
+      margin-bottom: 6px;
+    }
+    .resource-name {
+      font-size: 0.7rem;
+      font-weight: bold;
+      color: var(--text-color);
+      margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      width: 100%;
+    }
+    .resource-tag {
+      font-size: 0.6rem;
+      color: var(--accent-color);
+      background: rgba(0, 240, 255, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      border: 1px solid var(--btn-border);
+    }
+    .asset-detail-bar {
+      margin-top: 10px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      font-size: 0.7rem;
+      color: var(--muted-text);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .asset-detail-name {
+      color: var(--accent-color);
+      font-weight: bold;
+    }
     @keyframes pulse {
       0% {
         box-shadow: 0 0 0 0 var(--badge-glow-rgba);
@@ -154,9 +270,121 @@
         ⚡ CYBERPUNK THEME: <span id="themeName">CYAN NEON</span>
       </button>
     </div>
+
+    <!-- RESOURCE BROWSER SECTION -->
+    <div class="resource-browser">
+      <div class="resource-header">
+        <span class="resource-title">📂 OS RESOURCE BROWSER</span>
+        <span class="resource-count" id="resourceTotalCount">15 ASSETS</span>
+      </div>
+
+      <div class="category-pills" id="categoryPills">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="resource-grid" id="resourceGrid">
+        <!-- Rendered via JS -->
+      </div>
+
+      <div class="asset-detail-bar" id="assetDetailBar">
+        <span>Selected Asset: <span class="asset-detail-name" id="selectedAssetName">OpenGameArt</span></span>
+        <span id="selectedAssetSpec">16x16 Tilemap</span>
+      </div>
+    </div>
   </div>
 
   <script>
+    const OS_RESOURCES = {
+      "Assets Pipeline": [
+        { name: "OpenGameArt", tag: "OG", icon: "🎨", spec: "16x16 PNG Tiles", desc: "Open-source 2D/3D sprite repo & terrain tilemaps" },
+        { name: "Pixel Characters", tag: "PC", icon: "👾", spec: "32 Spritesheets", desc: "Animated character movement & combat frames" },
+        { name: "Overworld Tiles", tag: "OT", icon: "🗺️", spec: "256 Tile Grid", desc: "RPG overworld terrain & biome textures" }
+      ],
+      "Engine Binary": [
+        { name: "Godot-Core", tag: "GC", icon: "⚙️", spec: "Vulkan 2D/3D", desc: "Node scene graph runtime & GDScript kernel" },
+        { name: "Physics Matrix", tag: "PM", icon: "🧮", spec: "60 FPS Collision", desc: "Sub-pixel physics & gravity collision solver" },
+        { name: "Audio Synthesizer", tag: "AS", icon: "🔊", spec: "PCM 8-Bit", desc: "Procedural sound effect generator & waveform synth" }
+      ],
+      "2D Digital Art": [
+        { name: "LibreSprite", tag: "LS", icon: "🖌️", spec: ".ASE Animation", desc: "Pixel art editor with onion-skin layer timeline" },
+        { name: "Color Palettes", tag: "CP", icon: "🎭", spec: "Indexed 64 Color", desc: "Retro game palette swatches & color mapping" },
+        { name: "Sprite Exporter", tag: "SE", icon: "🎬", spec: "Atlas Packer", desc: "Automated texture atlas & spritesheet generator" }
+      ],
+      "Paint Software": [
+        { name: "Krita-API", tag: "KR", icon: "🎨", spec: ".ORA Canvas", desc: "Scriptable brush engine & vector path tools" },
+        { name: "Shader Canvas", tag: "SC", icon: "✨", spec: "GLSL Shader", desc: "Realtime post-processing & bloom effect pipeline" },
+        { name: "Texture Generator", tag: "TG", icon: "🖼️", spec: "Perlin Noise", desc: "Procedural tileable surface texture generator" }
+      ],
+      "3D Model Pipeline": [
+        { name: "Unity-Assets", tag: "UN", icon: "📦", spec: ".FBX / .GLTF", desc: "Low-poly 3D mesh model converter & PBR textures" },
+        { name: "PBR Materials", tag: "PB", icon: "💎", spec: "4K Shader Maps", desc: "Normal, roughness, & metallic texture maps" },
+        { name: "Voxel Engine", tag: "VE", icon: "🧊", spec: "64x64 Volumetric", desc: "Blocky voxel raycasting & destructible matrix" }
+      ]
+    };
+
+    let selectedCategory = "All";
+    let activeAsset = OS_RESOURCES["Assets Pipeline"][0];
+
+    function initResourceBrowser() {
+      const pillsContainer = document.getElementById('categoryPills');
+      const categories = ["All", ...Object.keys(OS_RESOURCES)];
+
+      pillsContainer.innerHTML = categories.map(cat => `
+        <button class="cat-pill ${cat === selectedCategory ? 'active' : ''}" onclick="selectResourceCategory('${cat}')">
+          ${cat}
+        </button>
+      `).join('');
+
+      renderResourceGrid();
+    }
+
+    function selectResourceCategory(category) {
+      selectedCategory = category;
+      document.querySelectorAll('.cat-pill').forEach(btn => {
+        btn.classList.toggle('active', btn.textContent.trim() === category);
+      });
+      renderResourceGrid();
+    }
+
+    function renderResourceGrid() {
+      const grid = document.getElementById('resourceGrid');
+      let itemsToDisplay = [];
+
+      if (selectedCategory === "All") {
+        Object.values(OS_RESOURCES).forEach(list => {
+          itemsToDisplay.push(...list);
+        });
+      } else {
+        itemsToDisplay = OS_RESOURCES[selectedCategory] || [];
+      }
+
+      document.getElementById('resourceTotalCount').textContent = `${itemsToDisplay.length} ASSETS`;
+
+      grid.innerHTML = itemsToDisplay.map((item) => {
+        const isSelected = activeAsset && activeAsset.name === item.name;
+        return `
+          <div class="resource-card ${isSelected ? 'selected' : ''}" onclick="selectAsset('${item.name.replace(/'/g, "\\'")}')">
+            <div class="resource-icon">${item.icon}</div>
+            <div class="resource-name" title="${item.name}">${item.name}</div>
+            <div class="resource-tag">${item.tag}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectAsset(assetName) {
+      for (const cat in OS_RESOURCES) {
+        const found = OS_RESOURCES[cat].find(a => a.name === assetName);
+        if (found) {
+          activeAsset = found;
+          document.getElementById('selectedAssetName').textContent = found.name;
+          document.getElementById('selectedAssetSpec').textContent = found.spec;
+          break;
+        }
+      }
+      renderResourceGrid();
+    }
+
     const themes = [
       { id: 'cyan-neon', label: 'CYAN NEON' },
       { id: 'magenta-pulse', label: 'MAGENTA PULSE' },
@@ -171,6 +399,10 @@
       document.documentElement.setAttribute('data-theme', theme.id);
       document.getElementById('themeName').textContent = theme.label;
     }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initResourceBrowser();
+    });
 
     if ('serviceWorker' in navigator) {
       window.addEventListener('load', () => {
