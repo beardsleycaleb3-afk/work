@@ -1,6 +1,0 @@
-{
-  "name": "Meta-Dev Engine",
-  "description": "Recursive cyberpunk engine generator and open-source asset pipeline builder.",
-  "requestFramePermissions": [],
-  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
-}
