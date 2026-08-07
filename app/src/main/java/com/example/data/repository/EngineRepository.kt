@@ -62,6 +62,28 @@ class EngineRepository(private val engineDao: EngineDao) {
     return id
   }
 
+  suspend fun addPixelArtResource(
+    name: String,
+    type: String,
+    version: String,
+    pixelData: String
+  ): Long {
+    val avatarTag = name.take(2).uppercase()
+    val newRes = ResourceEntity(
+      name = name,
+      type = type,
+      version = version,
+      avatarTag = avatarTag,
+      avatarBgHex = "#39FF14",
+      avatarTextHex = "#0A0A0C",
+      isActive = true,
+      pixelData = pixelData
+    )
+    val id = engineDao.insertResource(newRes)
+    logSystemMessage("> Compiled 2D Pixel Asset: '$name' into OS_RESOURCES pipeline.")
+    return id
+  }
+
   suspend fun logSystemMessage(msg: String) {
     engineDao.insertConsoleLog(ConsoleLogEntity(message = msg))
   }

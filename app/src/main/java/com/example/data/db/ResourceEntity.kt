@@ -13,5 +13,6 @@ data class ResourceEntity(
   val avatarTag: String, // e.g. "OG", "GC", "LS", "KR", "UN", "BL"
   val avatarBgHex: String, // Hex color e.g. "#D0BCFF"
   val avatarTextHex: String, // Hex color e.g. "#381E72"
-  val isActive: Boolean = true
+  val isActive: Boolean = true,
+  val pixelData: String? = null // Comma-separated hex color values for 16x16 grid
 )

@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 @Database(
   entities = [SubGeneratorEntity::class, ResourceEntity::class, ConsoleLogEntity::class],
-  version = 1,
+  version = 2,
   exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -29,6 +29,7 @@ abstract class AppDatabase : RoomDatabase() {
           AppDatabase::class.java,
           "meta_dev_engine.db"
         )
+          .fallbackToDestructiveMigration()
           .addCallback(DatabaseCallback(context.applicationContext))
           .build()
         INSTANCE = instance
