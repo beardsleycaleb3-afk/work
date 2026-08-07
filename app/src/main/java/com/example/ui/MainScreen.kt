@@ -139,7 +139,8 @@ fun MainScreen(
           1 -> AssetsScreen(
             resources = uiState.resources,
             onToggleActive = { viewModel.toggleResourceActive(it) },
-            onAddResource = { name, type, ver -> viewModel.addNewResource(name, type, ver) }
+            onAddResource = { name, type, ver -> viewModel.addNewResource(name, type, ver) },
+            onSyncResource = { viewModel.syncResourceAsset(it) }
           )
 
           2 -> ConfigScreen(

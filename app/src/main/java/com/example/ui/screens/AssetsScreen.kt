@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.sp
 import com.example.data.db.ResourceEntity
 import com.example.ui.components.AddResourceDialog
 import com.example.ui.components.ResourceItemCard
+import com.example.ui.components.ResourcePreviewDialog
 import com.example.ui.theme.Primary67
 import com.example.ui.theme.SecondaryText
 
@@ -44,11 +45,14 @@ fun AssetsScreen(
   resources: List<ResourceEntity>,
   onToggleActive: (ResourceEntity) -> Unit,
   onAddResource: (name: String, type: String, version: String) -> Unit,
+  onOpenInPixelEditor: ((ResourceEntity) -> Unit)? = null,
+  onSyncResource: ((ResourceEntity) -> Unit)? = null,
   modifier: Modifier = Modifier
 ) {
   var searchQuery by remember { mutableStateOf("") }
   var selectedCategory by remember { mutableStateOf("All") }
   var showAddDialog by remember { mutableStateOf(false) }
+  var previewResource by remember { mutableStateOf<ResourceEntity?>(null) }
 
   val categories = listOf("All", "Assets Pipeline", "Engine Binary", "Art Tool", "3D Model Pipeline")
 
@@ -91,13 +95,13 @@ fun AssetsScreen(
       ) {
         Column {
           Text(
-            text = "System Resources",
+            text = "OS_RESOURCES Window",
             fontSize = 18.sp,
             fontWeight = FontWeight.Bold,
             color = Color(0xFF1C1B1F)
           )
           Text(
-            text = "Open Source Asset & Engine Pipelines",
+            text = "Open Source Asset Previews & Engine Pipelines",
             fontSize = 12.sp,
             color = SecondaryText
           )
@@ -147,7 +151,8 @@ fun AssetsScreen(
         items(filteredResources, key = { it.id }) { resource ->
           ResourceItemCard(
             resource = resource,
-            onToggleActive = { onToggleActive(resource) }
+            onToggleActive = { onToggleActive(resource) },
+            onOpenPreview = { previewResource = it }
           )
         }
       }
@@ -159,5 +164,15 @@ fun AssetsScreen(
         onAddResource = onAddResource
       )
     }
+
+    previewResource?.let { res ->
+      ResourcePreviewDialog(
+        resource = res,
+        onDismiss = { previewResource = null },
+        onOpenInPixelEditor = onOpenInPixelEditor,
+        onSyncResource = onSyncResource
+      )
+    }
   }
 }
+

@@ -16,19 +16,27 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.AutoFixHigh
 import androidx.compose.material.icons.filled.CleaningServices
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.ColorLens
 import androidx.compose.material.icons.filled.FormatPaint
+import androidx.compose.material.icons.filled.Gamepad
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Save
+import androidx.compose.material.icons.filled.TouchApp
 import androidx.compose.material.icons.filled.Visibility
 import androidx.compose.material.icons.filled.ZoomIn
 import androidx.compose.material3.AlertDialog
@@ -38,6 +46,8 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.TabRowDefaults
@@ -350,6 +360,23 @@ fun PixelArtEditorDialog(
   var assetVersion by remember { mutableStateOf("v1.0") }
   var selectedColor by remember { mutableStateOf(DefaultPalette[0]) }
   var showPreviewModal by remember { mutableStateOf(false) }
+  var activeTemplateDesc by remember { mutableStateOf("Custom 16x16 Pixel Grid Canvas for OS Engine") }
+
+  // Color Selector Customizer states ("Color selector has a color selector")
+  var showCustomColorPicker by remember { mutableStateOf(false) }
+  var redVal by remember { mutableFloatStateOf(selectedColor.red * 255f) }
+  var greenVal by remember { mutableFloatStateOf(selectedColor.green * 255f) }
+  var blueVal by remember { mutableFloatStateOf(selectedColor.blue * 255f) }
+  val customSwatches = remember { mutableStateListOf<Color>() }
+
+  // Multi-frame animation & Onion Skin states
+  var showOnionSkin by remember { mutableStateOf(true) }
+  var currentFrameIndex by remember { mutableIntStateOf(0) }
+  val animationFrames = remember {
+    mutableStateListOf<List<Color>>(
+      List(GRID_SIZE * GRID_SIZE) { Color(0xFF0F172A) }
+    )
+  }
 
   // 16x16 grid initialized with dark transparent slate
   val gridColors = remember {
@@ -381,7 +408,7 @@ fun PixelArtEditorDialog(
             color = Color(0xFF39FF14)
           )
           Text(
-            text = "Draw assets for generator evolution",
+            text = "Full In-Depth Touch Asset Synthesizer Engine",
             fontSize = 11.sp,
             color = Color.Gray
           )
@@ -424,7 +451,7 @@ fun PixelArtEditorDialog(
               .fillMaxWidth()
               .aspectRatio(1f)
               .testTag("pixel_art_canvas")
-              .pointerInput(selectedColor) {
+              .pointerInput(selectedColor, currentFrameIndex) {
                 fun paintAt(offset: Offset) {
                   val cellWidth = size.width / GRID_SIZE
                   val cellHeight = size.height / GRID_SIZE
@@ -432,13 +459,16 @@ fun PixelArtEditorDialog(
                   val row = (offset.y / cellHeight).toInt().coerceIn(0, GRID_SIZE - 1)
                   val index = row * GRID_SIZE + col
                   gridColors[index] = selectedColor
+                  if (currentFrameIndex < animationFrames.size) {
+                    animationFrames[currentFrameIndex] = gridColors.toList()
+                  }
                 }
 
                 detectTapGestures { offset ->
                   paintAt(offset)
                 }
               }
-              .pointerInput(selectedColor) {
+              .pointerInput(selectedColor, currentFrameIndex) {
                 fun paintAt(offset: Offset) {
                   val cellWidth = size.width / GRID_SIZE
                   val cellHeight = size.height / GRID_SIZE
@@ -446,6 +476,9 @@ fun PixelArtEditorDialog(
                   val row = (offset.y / cellHeight).toInt().coerceIn(0, GRID_SIZE - 1)
                   val index = row * GRID_SIZE + col
                   gridColors[index] = selectedColor
+                  if (currentFrameIndex < animationFrames.size) {
+                    animationFrames[currentFrameIndex] = gridColors.toList()
+                  }
                 }
 
                 detectDragGestures { change, _ ->
@@ -457,6 +490,7 @@ fun PixelArtEditorDialog(
             val cellWidth = size.width / GRID_SIZE
             val cellHeight = size.height / GRID_SIZE
 
+            // 1. Draw Active Frame Grid Colors
             for (row in 0 until GRID_SIZE) {
               for (col in 0 until GRID_SIZE) {
                 val idx = row * GRID_SIZE + col
@@ -467,6 +501,187 @@ fun PixelArtEditorDialog(
                   size = Size(cellWidth - 1f, cellHeight - 1f)
                 )
               }
+            }
+
+            // 2. Draw Onion Skin Faint Outline / Ghost Layer from Previous Frame
+            val previousFrameColors = if (currentFrameIndex > 0) {
+              animationFrames.getOrNull(currentFrameIndex - 1)
+            } else if (animationFrames.size > 1) {
+              animationFrames.lastOrNull()
+            } else null
+
+            if (showOnionSkin && previousFrameColors != null) {
+              for (row in 0 until GRID_SIZE) {
+                for (col in 0 until GRID_SIZE) {
+                  val idx = row * GRID_SIZE + col
+                  val prevColor = previousFrameColors[idx]
+                  if (prevColor != Color(0xFF0F172A)) {
+                    // Draw faint 35% opacity ghost block
+                    drawRect(
+                      color = prevColor.copy(alpha = 0.35f),
+                      topLeft = Offset(col * cellWidth, row * cellHeight),
+                      size = Size(cellWidth - 1f, cellHeight - 1f)
+                    )
+                    // Draw glowing magenta neon trace border
+                    drawRect(
+                      color = Color(0xFFFF00FF).copy(alpha = 0.65f),
+                      topLeft = Offset(col * cellWidth, row * cellHeight),
+                      size = Size(cellWidth - 1f, cellHeight - 1f),
+                      style = androidx.compose.ui.graphics.drawscope.Stroke(width = 1.5f)
+                    )
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // --- MULTI-FRAME ANIMATION & ONION SKIN CONTROLS ---
+        Column(
+          modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF0F172A), RoundedCornerShape(12.dp))
+            .border(1.dp, Color(0xFFFF00FF).copy(alpha = 0.4f), RoundedCornerShape(12.dp))
+            .padding(10.dp),
+          verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Text(
+              text = "ANIMATION FRAMES & ONION SKIN",
+              fontFamily = MonospaceFontFamily,
+              fontSize = 10.sp,
+              fontWeight = FontWeight.Bold,
+              color = Color(0xFFFF00FF)
+            )
+
+            Button(
+              onClick = { showOnionSkin = !showOnionSkin },
+              shape = RoundedCornerShape(8.dp),
+              colors = ButtonDefaults.buttonColors(
+                containerColor = if (showOnionSkin) Color(0xFFFF00FF) else Color(0xFF334155),
+                contentColor = if (showOnionSkin) Color.White else Color.Gray
+              ),
+              modifier = Modifier.height(30.dp)
+            ) {
+              Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+              ) {
+                Text("🧅 ONION SKIN", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text(
+                  text = if (showOnionSkin) "ON" else "OFF",
+                  fontSize = 9.sp,
+                  fontWeight = FontWeight.Bold,
+                  color = if (showOnionSkin) Color.Yellow else Color.LightGray
+                )
+              }
+            }
+          }
+
+          // Frame Selector Pills & Add Frame
+          LazyRow(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            itemsIndexed(animationFrames) { idx, _ ->
+              val isSel = idx == currentFrameIndex
+              OutlinedButton(
+                onClick = {
+                  // Save current grid
+                  if (currentFrameIndex < animationFrames.size) {
+                    animationFrames[currentFrameIndex] = gridColors.toList()
+                  }
+                  currentFrameIndex = idx
+                  // Load selected frame
+                  val target = animationFrames[idx]
+                  for (i in gridColors.indices) {
+                    gridColors[i] = target[i]
+                  }
+                },
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.outlinedButtonColors(
+                  containerColor = if (isSel) Color(0xFFFF00FF).copy(alpha = 0.25f) else Color.Transparent,
+                  contentColor = if (isSel) Color(0xFFFF00FF) else Color.Gray
+                ),
+                modifier = Modifier.height(30.dp)
+              ) {
+                Text("Frame ${idx + 1}", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+              }
+            }
+
+            item {
+              Button(
+                onClick = {
+                  // Save active frame
+                  if (currentFrameIndex < animationFrames.size) {
+                    animationFrames[currentFrameIndex] = gridColors.toList()
+                  }
+                  // Duplicate active frame to new frame for keyframe animation continuity
+                  val newFrame = gridColors.toList()
+                  animationFrames.add(newFrame)
+                  currentFrameIndex = animationFrames.size - 1
+                },
+                shape = RoundedCornerShape(8.dp),
+                colors = ButtonDefaults.buttonColors(
+                  containerColor = Color(0xFF00F0FF),
+                  contentColor = Color(0xFF0A0A0C)
+                ),
+                modifier = Modifier.height(30.dp)
+              ) {
+                Icon(imageVector = Icons.Default.Add, contentDescription = "Add Frame", modifier = Modifier.size(12.dp))
+                Text(" + FRAME", fontSize = 10.sp, fontWeight = FontWeight.Bold)
+              }
+            }
+          }
+
+          Text(
+            text = if (showOnionSkin) {
+              if (currentFrameIndex > 0) "🧅 Onion Skin Active: Displaying 35% faint ghost outline of Frame ${currentFrameIndex} for animation tracing."
+              else "🧅 Onion Skin Active: Add a 2nd frame (+ FRAME) to trace over Frame 1."
+            } else {
+              "🧅 Onion Skin Off: Tap 'ONION SKIN' toggle to show faint ghost trace outline of previous frame."
+            },
+            fontSize = 9.sp,
+            color = Color.LightGray
+          )
+        }
+
+        // --- ACTIVE ASSET DESCRIPTION CARD ---
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF1E293B).copy(alpha = 0.6f), RoundedCornerShape(10.dp))
+            .border(1.dp, Color(0xFF00F0FF).copy(alpha = 0.3f), RoundedCornerShape(10.dp))
+            .padding(10.dp)
+        ) {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            verticalAlignment = Alignment.Top
+          ) {
+            Icon(
+              imageVector = Icons.Default.Info,
+              contentDescription = "Info",
+              tint = Color(0xFF00F0FF),
+              modifier = Modifier.size(16.dp).padding(top = 2.dp)
+            )
+            Column {
+              Text(
+                text = "IN-DEPTH ASSET SPECIFICATION:",
+                fontFamily = MonospaceFontFamily,
+                fontSize = 9.sp,
+                fontWeight = FontWeight.Bold,
+                color = Color(0xFF00F0FF)
+              )
+              Text(
+                text = activeTemplateDesc,
+                fontSize = 11.sp,
+                color = Color.LightGray,
+                lineHeight = 15.sp
+              )
             }
           }
         }
@@ -487,9 +702,10 @@ fun PixelArtEditorDialog(
                 onClick = {
                   loadPresetGrassTile(gridColors)
                   assetName = "Grass_Platform_Tile"
+                  activeTemplateDesc = "🌱 Grass Block: 16x16 ground tilemap asset with top-soil vegetation, dithered root lines, and dark subterranean rock matrix."
                 },
                 shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.height(30.dp)
+                modifier = Modifier.height(32.dp)
               ) {
                 Text("🌱 Grass Block", fontSize = 10.sp, color = Color.White)
               }
@@ -499,9 +715,10 @@ fun PixelArtEditorDialog(
                 onClick = {
                   loadPresetCyberCoin(gridColors)
                   assetName = "Cyber_Token_Coin"
+                  activeTemplateDesc = "🪙 Cyber Coin: Animated pickup token featuring a gold outer rim and glowing 0xFF00F0FF cyan energy core."
                 },
                 shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.height(30.dp)
+                modifier = Modifier.height(32.dp)
               ) {
                 Text("🪙 Cyber Coin", fontSize = 10.sp, color = Color.White)
               }
@@ -511,9 +728,10 @@ fun PixelArtEditorDialog(
                 onClick = {
                   loadPresetHeart(gridColors)
                   assetName = "Health_Pixel_Heart"
+                  activeTemplateDesc = "❤️ Pixel Heart: Consumable UI HUD recovery item with 2px dark maroon outline and soft pink specular highlight."
                 },
                 shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.height(30.dp)
+                modifier = Modifier.height(32.dp)
               ) {
                 Text("❤️ Heart Item", fontSize = 10.sp, color = Color.White)
               }
@@ -523,9 +741,10 @@ fun PixelArtEditorDialog(
                 onClick = {
                   loadPresetHeroSprite(gridColors)
                   assetName = "Hero_Cyber_Sprite"
+                  activeTemplateDesc = "🦸 Hero Sprite: Animated 2D player entity with neon visor, violet power armor plates, and reinforced boots."
                 },
                 shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.height(30.dp)
+                modifier = Modifier.height(32.dp)
               ) {
                 Text("🦸 Hero Sprite", fontSize = 10.sp, color = Color.White)
               }
@@ -535,9 +754,10 @@ fun PixelArtEditorDialog(
                 onClick = {
                   loadPresetManaCrystal(gridColors)
                   assetName = "Mana_Crystal_Gem"
+                  activeTemplateDesc = "💎 Mana Crystal: Magic energy item with purple crystal facets, dark shadow core, and bright specular highlights."
                 },
                 shape = RoundedCornerShape(8.dp),
-                modifier = Modifier.height(30.dp)
+                modifier = Modifier.height(32.dp)
               ) {
                 Text("💎 Mana Crystal", fontSize = 10.sp, color = Color.White)
               }
@@ -563,10 +783,11 @@ fun PixelArtEditorDialog(
               onClick = {
                 val newName = proceduralGenerate(gridColors, "Tile")
                 assetName = newName
+                activeTemplateDesc = "⚡ Auto Tile Generator: Synthesizes ground & platform textures using randomized layer noise and dithered sub-strata."
               },
               shape = RoundedCornerShape(8.dp),
               colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E293B), contentColor = Color(0xFF39FF14)),
-              modifier = Modifier.weight(1f).height(32.dp)
+              modifier = Modifier.weight(1f).height(34.dp)
             ) {
               Text("⚡ Auto Tile", fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
@@ -575,10 +796,11 @@ fun PixelArtEditorDialog(
               onClick = {
                 val newName = proceduralGenerate(gridColors, "Item")
                 assetName = newName
+                activeTemplateDesc = "⚡ Auto Item Generator: Computes radial distance matrices to build glowing circular pickup tokens & badges."
               },
               shape = RoundedCornerShape(8.dp),
               colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E293B), contentColor = Color(0xFF00F0FF)),
-              modifier = Modifier.weight(1f).height(32.dp)
+              modifier = Modifier.weight(1f).height(34.dp)
             ) {
               Text("⚡ Auto Item", fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
@@ -587,31 +809,57 @@ fun PixelArtEditorDialog(
               onClick = {
                 val newName = proceduralGenerate(gridColors, "Character")
                 assetName = newName
+                activeTemplateDesc = "⚡ Auto Hero Generator: Procedurally builds 2D cyber characters with randomized armor, helmet, and visor hues."
               },
               shape = RoundedCornerShape(8.dp),
               colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF1E293B), contentColor = Color(0xFFA855F7)),
-              modifier = Modifier.weight(1f).height(32.dp)
+              modifier = Modifier.weight(1f).height(34.dp)
             ) {
               Text("⚡ Auto Hero", fontSize = 10.sp, fontWeight = FontWeight.Bold)
             }
           }
         }
 
-        // Color Palette Selector
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-          Text(
-            text = "SELECT COLOR PALETTE",
-            fontFamily = MonospaceFontFamily,
-            fontSize = 10.sp,
-            color = Color(0xFF39FF14)
-          )
+        // --- COLOR SELECTOR HAS A COLOR SELECTOR (PALETTE + ADVANCED RGB PICKER) ---
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.SpaceBetween,
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Text(
+              text = "COLOR PALETTE & CUSTOM PICKER",
+              fontFamily = MonospaceFontFamily,
+              fontSize = 10.sp,
+              fontWeight = FontWeight.Bold,
+              color = Color(0xFF39FF14)
+            )
 
+            TextButton(
+              onClick = { showCustomColorPicker = !showCustomColorPicker },
+              modifier = Modifier.height(28.dp)
+            ) {
+              Icon(
+                imageVector = Icons.Default.ColorLens,
+                contentDescription = null,
+                tint = Color(0xFF00F0FF),
+                modifier = Modifier.size(14.dp)
+              )
+              Text(
+                text = if (showCustomColorPicker) " Hide Picker" else " Custom Touch Picker",
+                fontSize = 10.sp,
+                color = Color(0xFF00F0FF)
+              )
+            }
+          }
+
+          // Preset Swatches Row
           LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(DefaultPalette) { color ->
+            items(DefaultPalette + customSwatches) { color ->
               val isSelected = selectedColor == color
               Box(
                 modifier = Modifier
-                  .size(32.dp)
+                  .size(34.dp)
                   .clip(CircleShape)
                   .background(color)
                   .border(
@@ -619,8 +867,122 @@ fun PixelArtEditorDialog(
                     color = if (isSelected) Color.White else Color.Gray,
                     shape = CircleShape
                   )
-                  .clickable { selectedColor = color }
+                  .clickable {
+                    selectedColor = color
+                    redVal = color.red * 255f
+                    greenVal = color.green * 255f
+                    blueVal = color.blue * 255f
+                  }
               )
+            }
+          }
+
+          // Custom Color Picker Drawer ("Color selector has a color selector")
+          if (showCustomColorPicker) {
+            Box(
+              modifier = Modifier
+                .fillMaxWidth()
+                .background(Color(0xFF0F172A), RoundedCornerShape(12.dp))
+                .border(1.dp, Color(0xFF39FF14), RoundedCornerShape(12.dp))
+                .padding(12.dp)
+            ) {
+              Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(
+                  modifier = Modifier.fillMaxWidth(),
+                  horizontalArrangement = Arrangement.SpaceBetween,
+                  verticalAlignment = Alignment.CenterVertically
+                ) {
+                  Row(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                  ) {
+                    Box(
+                      modifier = Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(selectedColor)
+                        .border(1.dp, Color.White, CircleShape)
+                    )
+                    val hexStr = String.format("#%02X%02X%02X", redVal.toInt(), greenVal.toInt(), blueVal.toInt())
+                    Text(
+                      text = "CUSTOM COLOR: $hexStr",
+                      fontFamily = MonospaceFontFamily,
+                      fontSize = 11.sp,
+                      fontWeight = FontWeight.Bold,
+                      color = Color.White
+                    )
+                  }
+
+                  Button(
+                    onClick = {
+                      val newCustom = Color(redVal.toInt(), greenVal.toInt(), blueVal.toInt())
+                      if (!customSwatches.contains(newCustom)) {
+                        customSwatches.add(newCustom)
+                      }
+                      selectedColor = newCustom
+                    },
+                    shape = RoundedCornerShape(6.dp),
+                    colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF39FF14), contentColor = Color(0xFF0A0A0C)),
+                    modifier = Modifier.height(28.dp)
+                  ) {
+                    Icon(imageVector = Icons.Default.Add, contentDescription = null, modifier = Modifier.size(12.dp))
+                    Text(" ADD TO SWATCHES", fontSize = 9.sp, fontWeight = FontWeight.Bold)
+                  }
+                }
+
+                // RED SLIDER
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                  Text("R: ${redVal.toInt()}", fontFamily = MonospaceFontFamily, fontSize = 10.sp, color = Color(0xFFEF4444), modifier = Modifier.widthIn(min = 40.dp))
+                  Slider(
+                    value = redVal,
+                    onValueChange = {
+                      redVal = it
+                      selectedColor = Color(redVal.toInt(), greenVal.toInt(), blueVal.toInt())
+                    },
+                    valueRange = 0f..255f,
+                    colors = SliderDefaults.colors(thumbColor = Color(0xFFEF4444), activeTrackColor = Color(0xFFEF4444)),
+                    modifier = Modifier.weight(1f)
+                  )
+                }
+
+                // GREEN SLIDER
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                  Text("G: ${greenVal.toInt()}", fontFamily = MonospaceFontFamily, fontSize = 10.sp, color = Color(0xFF39FF14), modifier = Modifier.widthIn(min = 40.dp))
+                  Slider(
+                    value = greenVal,
+                    onValueChange = {
+                      greenVal = it
+                      selectedColor = Color(redVal.toInt(), greenVal.toInt(), blueVal.toInt())
+                    },
+                    valueRange = 0f..255f,
+                    colors = SliderDefaults.colors(thumbColor = Color(0xFF39FF14), activeTrackColor = Color(0xFF39FF14)),
+                    modifier = Modifier.weight(1f)
+                  )
+                }
+
+                // BLUE SLIDER
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                  Text("B: ${blueVal.toInt()}", fontFamily = MonospaceFontFamily, fontSize = 10.sp, color = Color(0xFF00F0FF), modifier = Modifier.widthIn(min = 40.dp))
+                  Slider(
+                    value = blueVal,
+                    onValueChange = {
+                      blueVal = it
+                      selectedColor = Color(redVal.toInt(), greenVal.toInt(), blueVal.toInt())
+                    },
+                    valueRange = 0f..255f,
+                    colors = SliderDefaults.colors(thumbColor = Color(0xFF00F0FF), activeTrackColor = Color(0xFF00F0FF)),
+                    modifier = Modifier.weight(1f)
+                  )
+                }
+
+                // COLOR SPECIFICATION DESCRIPTION
+                val hexCode = String.format("#%02X%02X%02X", redVal.toInt(), greenVal.toInt(), blueVal.toInt())
+                Text(
+                  text = "Color Spec: $hexCode | RGB(${redVal.toInt()}, ${greenVal.toInt()}, ${blueVal.toInt()}) | Touch Canvas Drawing Brush",
+                  fontSize = 10.sp,
+                  color = Color.Gray
+                )
+              }
             }
           }
         }
@@ -689,15 +1051,63 @@ fun PixelArtEditorDialog(
           }
         }
 
-        // Asset details input
-        OutlinedTextField(
-          value = assetName,
-          onValueChange = { assetName = it },
-          label = { Text("Asset Name", color = Color.LightGray) },
-          singleLine = true,
+        // Asset details input with in-depth descriptions ("every description has a description")
+        Column(
           modifier = Modifier.fillMaxWidth(),
-          shape = RoundedCornerShape(12.dp)
-        )
+          verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+          OutlinedTextField(
+            value = assetName,
+            onValueChange = { assetName = it },
+            label = { Text("Asset Identifier Name", color = Color.LightGray) },
+            singleLine = true,
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(12.dp)
+          )
+          Text(
+            text = "Description: Unique registry identifier compiled into OS_RESOURCES database pipeline.",
+            fontSize = 9.sp,
+            color = Color.Gray,
+            modifier = Modifier.padding(start = 4.dp)
+          )
+
+          Row(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+          ) {
+            Column(modifier = Modifier.weight(1f)) {
+              OutlinedTextField(
+                value = assetType,
+                onValueChange = { assetType = it },
+                label = { Text("Asset Type", color = Color.LightGray) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+              )
+              Text(
+                text = "Type: Engine graphics target.",
+                fontSize = 9.sp,
+                color = Color.Gray,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+              )
+            }
+
+            Column(modifier = Modifier.weight(1f)) {
+              OutlinedTextField(
+                value = assetVersion,
+                onValueChange = { assetVersion = it },
+                label = { Text("Version Tag", color = Color.LightGray) },
+                singleLine = true,
+                shape = RoundedCornerShape(12.dp)
+              )
+              Text(
+                text = "Version: Build release tag.",
+                fontSize = 9.sp,
+                color = Color.Gray,
+                modifier = Modifier.padding(start = 4.dp, top = 2.dp)
+              )
+            }
+          }
+        }
       }
     },
     confirmButton = {
@@ -868,6 +1278,39 @@ fun PixelArtPreviewDialog(
               }
             }
           )
+        }
+
+        // Mode In-depth Description ("every description has a description")
+        val modeDesc = when (selectedTab) {
+          0 -> "🔍 Scaled Sprite Mode: Nearest-neighbor raster scaling preserving 16x16 pixel integrity at ${scaleFactor.toInt()}x magnification."
+          1 -> "🧩 Tiled World Matrix: 4x4 matrix repeat testing edge seam continuity, tile gap alignment, and background contrast."
+          else -> "🎮 World 1-1 Playable Engine: Touch-controlled game viewport featuring D-pad navigation, gravity, coin collision matrix, and score HUD."
+        }
+
+        Box(
+          modifier = Modifier
+            .fillMaxWidth()
+            .background(Color(0xFF0F172A), RoundedCornerShape(8.dp))
+            .border(1.dp, Color(0xFF00F0FF).copy(alpha = 0.3f), RoundedCornerShape(8.dp))
+            .padding(8.dp)
+        ) {
+          Row(
+            horizontalArrangement = Arrangement.spacedBy(6.dp),
+            verticalAlignment = Alignment.CenterVertically
+          ) {
+            Icon(
+              imageVector = Icons.Default.Info,
+              contentDescription = null,
+              tint = Color(0xFF00F0FF),
+              modifier = Modifier.size(14.dp)
+            )
+            Text(
+              text = modeDesc,
+              fontSize = 10.sp,
+              color = Color.LightGray,
+              lineHeight = 14.sp
+            )
+          }
         }
 
         if (selectedTab == 0) {

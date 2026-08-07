@@ -96,6 +96,12 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
     }
   }
 
+  fun syncResourceAsset(resource: ResourceEntity) {
+    viewModelScope.launch {
+      repository.logSystemMessage("> [OS_RESOURCES] Synced latest asset pack for ${resource.name} (${resource.version})")
+    }
+  }
+
   fun logDiagnosticPing() {
     viewModelScope.launch {
       repository.logSystemMessage("> [PING] System diagnostic OK. Memory bandwidth: 128 GB/s.")
