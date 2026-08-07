@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="manifest" href="manifest.json" />
+  <title>Game Engine OS & Resource Pipeline</title>
+  <style>
+    :root {
+      --bg-color: #0F172A;
+      --card-bg: #1E293B;
+      --accent-color: #00F0FF;
+      --accent-glow: rgba(0, 240, 255, 0.25);
+      --text-color: #F8FAFC;
+      --muted-text: #94A3B8;
+      --badge-bg: #39FF14;
+      --badge-text: #0A0A0C;
+      --badge-glow-rgba: rgba(57, 255, 20, 0.7);
+      --btn-border: #00F0FF;
+    }
+
+    /* Cyberpunk Theme Presets */
+    [data-theme="cyan-neon"] {
+      --bg-color: #0F172A;
+      --card-bg: #1E293B;
+      --accent-color: #00F0FF;
+      --accent-glow: rgba(0, 240, 255, 0.25);
+      --text-color: #F8FAFC;
+      --muted-text: #94A3B8;
+      --badge-bg: #39FF14;
+      --badge-text: #0A0A0C;
+      --badge-glow-rgba: rgba(57, 255, 20, 0.7);
+      --btn-border: #00F0FF;
+    }
+
+    [data-theme="magenta-pulse"] {
+      --bg-color: #180018;
+      --card-bg: #2B002B;
+      --accent-color: #FF007F;
+      --accent-glow: rgba(255, 0, 127, 0.35);
+      --text-color: #FFE6F2;
+      --muted-text: #D980B3;
+      --badge-bg: #00F0FF;
+      --badge-text: #0A0A0C;
+      --badge-glow-rgba: rgba(0, 240, 255, 0.8);
+      --btn-border: #FF007F;
+    }
+
+    [data-theme="acid-green"] {
+      --bg-color: #051405;
+      --card-bg: #0A290A;
+      --accent-color: #39FF14;
+      --accent-glow: rgba(57, 255, 20, 0.35);
+      --text-color: #E6FFE6;
+      --muted-text: #80FF80;
+      --badge-bg: #FF007F;
+      --badge-text: #FFFFFF;
+      --badge-glow-rgba: rgba(255, 0, 127, 0.8);
+      --btn-border: #39FF14;
+    }
+
+    [data-theme="amber-overdrive"] {
+      --bg-color: #1A0D00;
+      --card-bg: #2E1900;
+      --accent-color: #FF9900;
+      --accent-glow: rgba(255, 153, 0, 0.35);
+      --text-color: #FFF2E6;
+      --muted-text: #E6B880;
+      --badge-bg: #00F0FF;
+      --badge-text: #0A0A0C;
+      --badge-glow-rgba: rgba(0, 240, 255, 0.8);
+      --btn-border: #FF9900;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease; }
+    body {
+      background-color: var(--bg-color);
+      color: var(--text-color);
+      font-family: monospace;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      padding: 20px;
+    }
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--accent-color);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 480px;
+      width: 100%;
+      box-shadow: 0 10px 25px var(--accent-glow);
+      text-align: center;
+    }
+    h1 { font-size: 1.2rem; color: var(--accent-color); margin-bottom: 8px; text-transform: uppercase; letter-spacing: 1px; }
+    p { font-size: 0.85rem; color: var(--muted-text); line-height: 1.4; margin-bottom: 16px; }
+    .badge {
+      display: inline-block;
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      font-weight: bold;
+      padding: 4px 12px;
+      border-radius: 12px;
+      font-size: 0.75rem;
+      animation: pulse 2s infinite ease-in-out;
+      margin-bottom: 16px;
+    }
+    .theme-toggle-btn {
+      background: transparent;
+      color: var(--accent-color);
+      border: 1px solid var(--btn-border);
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+      outline: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .theme-toggle-btn:hover {
+      background: var(--accent-color);
+      color: var(--card-bg);
+      box-shadow: 0 0 12px var(--accent-color);
+    }
+    @keyframes pulse {
+      0% {
+        box-shadow: 0 0 0 0 var(--badge-glow-rgba);
+        transform: scale(1);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(0, 0, 0, 0);
+        transform: scale(1.03);
+      }
+      100% {
+        box-shadow: 0 0 0 0 rgba(0, 0, 0, 0);
+        transform: scale(1);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>ENGINE OS & RESOURCE PIPELINE</h1>
+    <p>Native Android Jetpack Compose application compiled into standalone APK with Room Database, custom pixel art editor, and interactive asset previews.</p>
+    <div class="badge" id="status">PWA Offline SW Active</div>
+    <div>
+      <button class="theme-toggle-btn" id="themeBtn" onclick="cycleCyberpunkTheme()">
+        ⚡ CYBERPUNK THEME: <span id="themeName">CYAN NEON</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const themes = [
+      { id: 'cyan-neon', label: 'CYAN NEON' },
+      { id: 'magenta-pulse', label: 'MAGENTA PULSE' },
+      { id: 'acid-green', label: 'ACID GREEN' },
+      { id: 'amber-overdrive', label: 'AMBER OVERDRIVE' }
+    ];
+    let currentThemeIdx = 0;
+
+    function cycleCyberpunkTheme() {
+      currentThemeIdx = (currentThemeIdx + 1) % themes.length;
+      const theme = themes[currentThemeIdx];
+      document.documentElement.setAttribute('data-theme', theme.id);
+      document.getElementById('themeName').textContent = theme.label;
+    }
+
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js')
+          .then((reg) => {
+            console.log('ServiceWorker registered:', reg.scope);
+            document.getElementById('status').textContent = 'PWA Cache Ready & Offline Enabled';
+          })
+          .catch((err) => {
+            console.warn('ServiceWorker registration failed:', err);
+          });
+      });
+    }
+  </script>
+</body>
+</html>

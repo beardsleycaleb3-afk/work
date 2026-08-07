@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.db.AppDatabase
 import com.example.data.db.ConsoleLogEntity
+import com.example.data.db.ProjectEntity
 import com.example.data.db.ResourceEntity
 import com.example.data.db.SubGeneratorEntity
 import com.example.data.repository.EngineRepository
@@ -18,10 +19,12 @@ data class EngineUiState(
   val subGenerators: List<SubGeneratorEntity> = emptyList(),
   val resources: List<ResourceEntity> = emptyList(),
   val consoleLogs: List<ConsoleLogEntity> = emptyList(),
+  val projects: List<ProjectEntity> = emptyList(),
+  val activeProject: ProjectEntity? = null,
   val stage: Int = 1,
   val activeNodesCount: Int = 0,
   val clockSpeedMhz: Double = 3.6,
-  val selectedTab: Int = 0, // 0: Develop, 1: Assets, 2: Config
+  val selectedTab: Int = 0, // 0: Develop, 1: Assets, 2: Projects, 3: Config
   val selectedResourceCategory: String = "All",
   val searchResourceQuery: String = "",
   val isDarkTerminalMode: Boolean = true
@@ -39,15 +42,20 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
   val uiState: StateFlow<EngineUiState> = combine(
     repository.allSubGenerators,
     repository.allResources,
-    repository.recentConsoleLogs
-  ) { subGens, resList, logs ->
-    val stage = (subGens.maxOfOrNull { it.layerIndex } ?: 0) + 1
-    val totalNodes = 12 + subGens.sumOf { it.nodeCount }
+    repository.recentConsoleLogs,
+    repository.allProjects
+  ) { subGens, resList, logs, projectList ->
+    val activeProj = projectList.firstOrNull { it.isSelected } ?: projectList.firstOrNull()
+    val baseStage = activeProj?.stageLevel ?: 1
+    val stage = baseStage + (subGens.maxOfOrNull { it.layerIndex } ?: 0)
+    val totalNodes = (activeProj?.targetFps ?: 60) / 5 + subGens.sumOf { it.nodeCount }
 
     EngineUiState(
       subGenerators = subGens,
       resources = resList,
       consoleLogs = logs,
+      projects = projectList,
+      activeProject = activeProj,
       stage = stage,
       activeNodesCount = totalNodes
     )
@@ -56,6 +64,29 @@ class EngineViewModel(application: Application) : AndroidViewModel(application) 
     started = SharingStarted.WhileSubscribed(5000),
     initialValue = EngineUiState()
   )
+
+  fun selectProject(project: ProjectEntity) {
+    viewModelScope.launch {
+      repository.selectProject(project)
+    }
+  }
+
+  fun createNewProject(
+    name: String,
+    category: String,
+    description: String,
+    renderBackend: String
+  ) {
+    viewModelScope.launch {
+      repository.createProject(name, category, description, renderBackend)
+    }
+  }
+
+  fun deleteProject(project: ProjectEntity) {
+    viewModelScope.launch {
+      repository.deleteProject(project.id, project.name)
+    }
+  }
 
   fun selectTab(tabIndex: Int) {
     _tabSelection = tabIndex

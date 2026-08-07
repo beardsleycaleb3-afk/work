@@ -51,4 +51,26 @@ interface EngineDao {
 
   @Query("DELETE FROM console_logs")
   suspend fun clearConsoleLogs()
+
+  // Engine Projects
+  @Query("SELECT * FROM engine_projects ORDER BY id ASC")
+  fun getAllProjects(): Flow<List<ProjectEntity>>
+
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun insertProject(project: ProjectEntity): Long
+
+  @Insert(onConflict = OnConflictStrategy.REPLACE)
+  suspend fun insertProjects(projects: List<ProjectEntity>)
+
+  @Update
+  suspend fun updateProject(project: ProjectEntity)
+
+  @Query("DELETE FROM engine_projects WHERE id = :id")
+  suspend fun deleteProject(id: Long)
+
+  @Query("UPDATE engine_projects SET isSelected = 0")
+  suspend fun deselectAllProjects()
+
+  @Query("UPDATE engine_projects SET isSelected = 1 WHERE id = :id")
+  suspend fun selectProjectById(id: Long)
 }

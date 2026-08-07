@@ -22,6 +22,7 @@ import com.example.ui.theme.PrimaryContainer
 @Composable
 fun HeaderBar(
   stage: Int,
+  activeProjectName: String? = null,
   modifier: Modifier = Modifier
 ) {
   Row(
@@ -33,10 +34,10 @@ fun HeaderBar(
   ) {
     Column {
       Text(
-        text = "META-DEV SYSTEM",
+        text = if (activeProjectName != null) "ACTIVE: ${activeProjectName.uppercase()}" else "META-DEV SYSTEM",
         fontSize = 11.sp,
         fontWeight = FontWeight.Bold,
-        letterSpacing = 1.5.sp,
+        letterSpacing = 1.2.sp,
         color = Primary67
       )
       Text(

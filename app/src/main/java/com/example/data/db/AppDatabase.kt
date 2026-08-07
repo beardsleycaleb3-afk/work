@@ -10,8 +10,8 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 @Database(
-  entities = [SubGeneratorEntity::class, ResourceEntity::class, ConsoleLogEntity::class],
-  version = 3,
+  entities = [SubGeneratorEntity::class, ResourceEntity::class, ConsoleLogEntity::class, ProjectEntity::class],
+  version = 4,
   exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -125,6 +125,55 @@ abstract class AppDatabase : RoomDatabase() {
           )
         )
         dao.insertResources(defaultResources)
+
+        // Initial Engine Configurations / Projects
+        val defaultProjects = listOf(
+          ProjectEntity(
+            name = "Metroidvania Pixel Engine",
+            category = "2D Platformer & Action",
+            description = "Tilemap collision matrix with gravity physics, sub-pixel movement, and animated sprite layer generator.",
+            engineVersion = "v4.2.0-pro",
+            targetFps = 60,
+            stageLevel = 3,
+            clockSpeedGhz = 3.6f,
+            renderBackend = "Vulkan 2D Rasterizer",
+            isSelected = true
+          ),
+          ProjectEntity(
+            name = "Retro RPG World Gen",
+            category = "Procedural World Engine",
+            description = "Overworld tile matrix generator with quest node recursion, NPC dialogue tree, and inventory database.",
+            engineVersion = "v3.8.5-std",
+            targetFps = 120,
+            stageLevel = 5,
+            clockSpeedGhz = 4.2f,
+            renderBackend = "OpenGL ES 3.2 Matrix",
+            isSelected = false
+          ),
+          ProjectEntity(
+            name = "Cyberpunk Pixel Physics",
+            category = "Particle & Physics Engine",
+            description = "Neon lighting shader pipeline with fluid pixel particle collision physics and raymarched bloom.",
+            engineVersion = "v5.0.1-beta",
+            targetFps = 144,
+            stageLevel = 8,
+            clockSpeedGhz = 4.8f,
+            renderBackend = "Vulkan Raytrace Pipeline",
+            isSelected = false
+          ),
+          ProjectEntity(
+            name = "Space Shooter Kernel",
+            category = "Classic Shmup Core",
+            description = "Parallax scrolling background compiler with bullet pattern array matrix and audio synthesizer integration.",
+            engineVersion = "v2.1.0-lite",
+            targetFps = 60,
+            stageLevel = 2,
+            clockSpeedGhz = 2.4f,
+            renderBackend = "Direct2D Software Canvas",
+            isSelected = false
+          )
+        )
+        dao.insertProjects(defaultProjects)
 
         // Initial Console Logs
         dao.insertConsoleLog(ConsoleLogEntity(message = "> Booting Mobile Dev Environment..."))

@@ -2,6 +2,7 @@ package com.example.data.repository
 
 import com.example.data.db.ConsoleLogEntity
 import com.example.data.db.EngineDao
+import com.example.data.db.ProjectEntity
 import com.example.data.db.ResourceEntity
 import com.example.data.db.SubGeneratorEntity
 import kotlinx.coroutines.flow.Flow
@@ -11,6 +12,39 @@ class EngineRepository(private val engineDao: EngineDao) {
   val allSubGenerators: Flow<List<SubGeneratorEntity>> = engineDao.getAllSubGenerators()
   val allResources: Flow<List<ResourceEntity>> = engineDao.getAllResources()
   val recentConsoleLogs: Flow<List<ConsoleLogEntity>> = engineDao.getRecentConsoleLogs()
+  val allProjects: Flow<List<ProjectEntity>> = engineDao.getAllProjects()
+
+  suspend fun selectProject(project: ProjectEntity) {
+    engineDao.deselectAllProjects()
+    engineDao.selectProjectById(project.id)
+    logSystemMessage("> [PROJECT BROWSER] Switched engine configuration to '${project.name}' (${project.category}).")
+  }
+
+  suspend fun createProject(
+    name: String,
+    category: String,
+    description: String,
+    renderBackend: String,
+    engineVersion: String = "v1.0.0-custom"
+  ): Long {
+    val newProj = ProjectEntity(
+      name = name,
+      category = category,
+      description = description,
+      renderBackend = renderBackend,
+      engineVersion = engineVersion,
+      isSelected = true
+    )
+    engineDao.deselectAllProjects()
+    val id = engineDao.insertProject(newProj)
+    logSystemMessage("> [PROJECT BROWSER] Created and selected new Engine Configuration: '$name'")
+    return id
+  }
+
+  suspend fun deleteProject(id: Long, projectName: String) {
+    engineDao.deleteProject(id)
+    logSystemMessage("> [PROJECT BROWSER] Deleted Engine Configuration '$projectName' (#$id).")
+  }
 
   suspend fun addSubGenerator(layerIndex: Int): Long {
     val subGen = SubGeneratorEntity(

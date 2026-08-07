@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Code
+import androidx.compose.material.icons.filled.FolderSpecial
 import androidx.compose.material.icons.filled.Inventory2
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Icon
@@ -36,6 +37,7 @@ import com.example.ui.components.HeaderBar
 import com.example.ui.screens.AssetsScreen
 import com.example.ui.screens.ConfigScreen
 import com.example.ui.screens.DevelopScreen
+import com.example.ui.screens.ProjectsScreen
 import com.example.ui.theme.NavBackground
 import com.example.ui.theme.OnSecondaryContainer
 import com.example.ui.theme.Primary67
@@ -97,6 +99,21 @@ fun MainScreen(
         NavigationBarItem(
           selected = currentTab == 2,
           onClick = { currentTab = 2 },
+          icon = { Icon(imageVector = Icons.Default.FolderSpecial, contentDescription = "Projects") },
+          label = { Text("Projects", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
+          colors = NavigationBarItemDefaults.colors(
+            selectedIconColor = OnSecondaryContainer,
+            selectedTextColor = OnSecondaryContainer,
+            indicatorColor = SecondaryContainer,
+            unselectedIconColor = Color.Gray,
+            unselectedTextColor = Color.Gray
+          ),
+          modifier = Modifier.testTag("nav_projects")
+        )
+
+        NavigationBarItem(
+          selected = currentTab == 3,
+          onClick = { currentTab = 3 },
           icon = { Icon(imageVector = Icons.Default.Settings, contentDescription = "Config") },
           label = { Text("Config", fontSize = 11.sp, fontWeight = FontWeight.Medium) },
           colors = NavigationBarItemDefaults.colors(
@@ -116,7 +133,10 @@ fun MainScreen(
         .fillMaxSize()
         .padding(paddingValues)
     ) {
-      HeaderBar(stage = uiState.stage)
+      HeaderBar(
+        stage = uiState.stage,
+        activeProjectName = uiState.activeProject?.name
+      )
 
       Box(
         modifier = Modifier
@@ -143,7 +163,17 @@ fun MainScreen(
             onSyncResource = { viewModel.syncResourceAsset(it) }
           )
 
-          2 -> ConfigScreen(
+          2 -> ProjectsScreen(
+            projects = uiState.projects,
+            activeProject = uiState.activeProject,
+            onSelectProject = { viewModel.selectProject(it) },
+            onCreateProject = { name, cat, desc, backend ->
+              viewModel.createNewProject(name, cat, desc, backend)
+            },
+            onDeleteProject = { viewModel.deleteProject(it) }
+          )
+
+          3 -> ConfigScreen(
             stage = uiState.stage,
             activeNodesCount = uiState.activeNodesCount,
             onRebootKernel = { viewModel.rebootKernel() }
