@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="manifest" href="manifest.json" />
-  <title>Game Engine OS & Resource Pipeline</title>
+  <title>work</title>
   <style>
     :root {
       --bg-color: #0F172A;
@@ -262,7 +262,7 @@
 </head>
 <body>
   <div class="card">
-    <h1>ENGINE OS & RESOURCE PIPELINE</h1>
+    <h1>work</h1></h1>
     <p>Native Android Jetpack Compose application compiled into standalone APK with Room Database, custom pixel art editor, and interactive asset previews.</p>
     <div class="badge" id="status">PWA Offline SW Active</div>
     <div>
@@ -330,7 +330,7 @@
       const categories = ["All", ...Object.keys(OS_RESOURCES)];
 
       pillsContainer.innerHTML = categories.map(cat => `
-        <button class="cat-pill ${cat === selectedCategory ? 'active' : ''}" onclick="selectResourceCategory('${cat}')">
+        <button class="cat-pill ${cat === selectedCategory ? 'active' : ''}" ontouch="selectResourceCategory('${cat}')">
           ${cat}
         </button>
       `).join('');
@@ -363,7 +363,7 @@
       grid.innerHTML = itemsToDisplay.map((item) => {
         const isSelected = activeAsset && activeAsset.name === item.name;
         return `
-          <div class="resource-card ${isSelected ? 'selected' : ''}" onclick="selectAsset('${item.name.replace(/'/g, "\\'")}')">
+          <div class="resource-card ${isSelected ? 'selected' : ''}" ontouch="selectAsset('${item.name.replace(/'/g, "\\'")}')">
             <div class="resource-icon">${item.icon}</div>
             <div class="resource-name" title="${item.name}">${item.name}</div>
             <div class="resource-tag">${item.tag}</div>
