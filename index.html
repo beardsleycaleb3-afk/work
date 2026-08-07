@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="theme-color" content="#00ffff">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="description" content="Recursive cyberpunk engine generator and open-source asset pipeline builder.">
+  <title>Meta-Dev Engine</title>
+  <link rel="manifest" href="manifest.json">
+
+  <!-- FONT: Cyberpunk industrial -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+
+  <style>
+    /* ── DESIGN TOKENS ─────────────────────────────────────── */
+    :root {
+      --cyan:      #00ffff;
+      --cyan-dim:  #00cccc;
+      --cyan-glow: rgba(0,255,255,0.15);
+      --red:       #ff003c;
+      --yellow:    #ffd700;
+      --bg:        #050810;
+      --bg2:       #0a0f1a;
+      --bg3:       #0f1628;
+      --border:    rgba(0,255,255,0.25);
+      --text:      #c8e6f0;
+      --text-dim:  #5a8a9a;
+      --font-mono: 'Share Tech Mono', monospace;
+      --font-hud:  'Orbitron', monospace;
+      --vw: 330px;
+    }
+
+    /* ── RESET ─────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      overflow: hidden;
+      touch-action: none;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    /* ── SCANLINE OVERLAY ──────────────────────────────────── */
+    body::before {
+      content: '';
+      position: fixed; inset: 0; z-index: 1000; pointer-events: none;
+      background: repeating-linear-gradient(
+        0deg,
+        transparent,
+        transparent 2px,
+        rgba(0,0,0,0.08) 2px,
+        rgba(0,0,0,0.08) 4px
+      );
+    }
+
+    /* ── LAYOUT SHELL ──────────────────────────────────────── */
+    #app {
+      position: fixed; inset: 0;
+      display: flex; flex-direction: column;
+      max-width: var(--vw);
+      margin: 0 auto;
+      border-left: 1px solid var(--border);
+      border-right: 1px solid var(--border);
+    }
+
+    /* ── HUD TOP BAR ───────────────────────────────────────── */
+    #hud-top {
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px 4px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 0 12px var(--cyan-glow);
+    }
+    #hud-top .title {
+      font-family: var(--font-hud);
+      font-size: 10px;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 0.12em;
+      text-shadow: 0 0 8px var(--cyan);
+    }
+    #hud-top .status-row {
+      display: flex; gap: 8px; align-items: center;
+    }
+    .status-pill {
+      font-size: 9px;
+      font-family: var(--font-mono);
+      padding: 2px 6px;
+      border-radius: 2px;
+      border: 1px solid;
+      letter-spacing: 0.06em;
+    }
+    .pill-green  { color: #00ff88; border-color: #00ff88; background: rgba(0,255,136,0.08); }
+    .pill-cyan   { color: var(--cyan); border-color: var(--cyan); background: var(--cyan-glow); }
+    .pill-red    { color: var(--red); border-color: var(--red); background: rgba(255,0,60,0.08); }
+    .pill-yellow { color: var(--yellow); border-color: var(--yellow); background: rgba(255,215,0,0.08); }
+
+    /* ── TAB NAV ───────────────────────────────────────────── */
+    #tab-nav {
+      flex-shrink: 0;
+      display: flex;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 8px 4px;
+      background: none; border: none;
+      color: var(--text-dim);
+      font-family: var(--font-hud);
+      font-size: 8px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .tab-btn.active {
+      color: var(--cyan);
+      border-bottom-color: var(--cyan);
+      text-shadow: 0 0 6px var(--cyan);
+      background: var(--cyan-glow);
+    }
+    .tab-btn:active { opacity: 0.7; }
+
+    /* ── PANEL CONTENT ─────────────────────────────────────── */
+    #panels {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+    .panel {
+      position: absolute; inset: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
+      padding: 10px;
+      display: none;
+    }
+    .panel.active { display: block; }
+
+    /* ── SECTION HEADERS ───────────────────────────────────── */
+    .section-header {
+      font-family: var(--font-hud);
+      font-size: 9px;
+      color: var(--cyan);
+      letter-spacing: 0.15em;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 4px;
+      margin-bottom: 8px;
+      text-shadow: 0 0 6px var(--cyan);
+    }
+
+    /* ── ASSET BROWSER ─────────────────────────────────────── */
+    #asset-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+    .asset-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 8px;
+      cursor: pointer;
+      transition: all 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+    .asset-card::before {
+      content: '';
+      position: absolute; top: 0; left: 0; right: 0; height: 1px;
+      background: linear-gradient(90deg, transparent, var(--cyan), transparent);
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .asset-card.selected,
+    .asset-card:active {
+      border-color: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan-glow);
+    }
+    .asset-card.selected::before { opacity: 1; }
+    .asset-card .asset-type {
+      font-size: 9px; color: var(--text-dim); margin-bottom: 3px;
+      letter-spacing: 0.08em;
+    }
+    .asset-card .asset-name {
+      font-size: 11px; color: var(--text); line-height: 1.3;
+      word-break: break-word;
+    }
+    .asset-card .asset-tag {
+      font-size: 8px; color: var(--cyan);
+      margin-top: 4px;
+    }
+
+    /* ── ASSET PREVIEW ─────────────────────────────────────── */
+    #preview-panel {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px;
+      margin-bottom: 10px;
+      min-height: 80px;
+    }
+    #preview-canvas {
+      width: 100%;
+      height: 80px;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      display: block;
+      image-rendering: pixelated;
+    }
+    #preview-meta {
+      margin-top: 8px;
+      font-size: 10px;
+      line-height: 1.8;
+      color: var(--text);
+    }
+    #preview-meta span { color: var(--cyan); }
+
+    /* ── GEMINI PANEL (replaces server-side Gemini capability) */
+    #gemini-form { display: flex; flex-direction: column; gap: 8px; }
+    .input-field {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 12px;
+      padding: 8px;
+      width: 100%;
+      resize: none;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input-field:focus { border-color: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow); }
+    .input-field::placeholder { color: var(--text-dim); }
+    .cyber-btn {
+      background: transparent;
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--font-hud);
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      padding: 10px;
+      cursor: pointer;
+      border-radius: 2px;
+      transition: all 0.15s;
+      text-shadow: 0 0 6px var(--cyan);
+      box-shadow: 0 0 8px var(--cyan-glow);
+      -webkit-tap-highlight-color: transparent;
+    }
+    .cyber-btn:active {
+      background: var(--cyan);
+      color: var(--bg);
+      text-shadow: none;
+    }
+    .cyber-btn:disabled {
+      border-color: var(--text-dim);
+      color: var(--text-dim);
+      text-shadow: none;
+      box-shadow: none;
+    }
+    #gemini-output {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      padding: 10px;
+      font-size: 11px;
+      line-height: 1.7;
+      color: var(--text);
+      min-height: 60px;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .output-thinking {
+      color: var(--text-dim);
+      font-style: italic;
+    }
+
+    /* ── DB PANEL (replaces Room DB) ───────────────────────── */
+    #db-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 10px;
+    }
+    #db-table th {
+      font-family: var(--font-hud);
+      font-size: 8px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+      padding: 5px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+    #db-table td {
+      padding: 6px;
+      border-bottom: 1px solid rgba(0,255,255,0.07);
+      color: var(--text);
+      vertical-align: top;
+    }
+    #db-table tr:active td { background: var(--cyan-glow); }
+    .db-key { color: var(--cyan); font-size: 9px; }
+    .db-val { color: var(--text); word-break: break-all; }
+
+    /* ── CONFIG PANEL ──────────────────────────────────────── */
+    .config-row {
+      display: flex; flex-direction: column; gap: 4px;
+      margin-bottom: 12px;
+    }
+    .config-label {
+      font-family: var(--font-hud);
+      font-size: 9px;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+    }
+    .config-hint {
+      font-size: 9px;
+      color: var(--text-dim);
+      line-height: 1.5;
+    }
+    #key-status {
+      padding: 3px 8px;
+      border-radius: 2px;
+      font-size: 9px;
+      font-family: var(--font-hud);
+      display: inline-block;
+      margin-top: 4px;
+    }
+
+    /* ── BOTTOM STATUS ─────────────────────────────────────── */
+    #hud-bottom {
+      flex-shrink: 0;
+      background: var(--bg2);
+      border-top: 1px solid var(--border);
+      padding: 4px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9px;
+      color: var(--text-dim);
+    }
+    #ticker {
+      overflow: hidden;
+      white-space: nowrap;
+      flex: 1;
+      mask-image: linear-gradient(90deg, transparent, black 10%, black 90%, transparent);
+    }
+    #ticker-inner {
+      display: inline-block;
+      animation: ticker-scroll 20s linear infinite;
+    }
+    @keyframes ticker-scroll {
+      from { transform: translateX(100%); }
+      to   { transform: translateX(-100%); }
+    }
+    #clock { font-family: var(--font-hud); font-size: 9px; color: var(--cyan); flex-shrink: 0; margin-left: 8px; }
+
+    /* ── NEON PULSE ANIMATION ──────────────────────────────── */
+    @keyframes pulse-cyan {
+      0%, 100% { text-shadow: 0 0 6px var(--cyan); }
+      50%       { text-shadow: 0 0 16px var(--cyan), 0 0 30px var(--cyan); }
+    }
+    .pulse { animation: pulse-cyan 2.5s ease-in-out infinite; }
+
+    /* ── TOAST NOTIFICATIONS ───────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 40px; left: 50%; transform: translateX(-50%);
+      background: var(--bg3);
+      border: 1px solid var(--cyan);
+      color: var(--cyan);
+      font-family: var(--font-hud);
+      font-size: 10px;
+      padding: 8px 16px;
+      border-radius: 2px;
+      box-shadow: 0 0 16px var(--cyan-glow);
+      z-index: 999;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+      white-space: nowrap;
+    }
+    #toast.show { opacity: 1; }
+  </style>
+</head>
+
+<body>
+<div id="app">
+
+  <!-- ── HUD TOP ─────────────────────────────────────────── -->
+  <div id="hud-top">
+    <div class="title pulse">META-DEV ENGINE</div>
+    <div class="status-row">
+      <span class="status-pill pill-green" id="sw-status">SW ···</span>
+      <span class="status-pill pill-cyan" id="db-status">DB ···</span>
+    </div>
+  </div>
+
+  <!-- ── TAB NAV ─────────────────────────────────────────── -->
+  <div id="tab-nav">
+    <button class="tab-btn active" data-tab="assets">ASSETS</button>
+    <button class="tab-btn" data-tab="gemini">GEMINI</button>
+    <button class="tab-btn" data-tab="database">DATABASE</button>
+    <button class="tab-btn" data-tab="config">CONFIG</button>
+  </div>
+
+  <!-- ── PANELS ──────────────────────────────────────────── -->
+  <div id="panels">
+
+    <!-- ASSETS PANEL -->
+    <div class="panel active" id="panel-assets">
+      <div class="section-header">📂 OS RESOURCE BROWSER</div>
+
+      <!-- Preview -->
+      <div id="preview-panel">
+        <canvas id="preview-canvas" width="310" height="80"></canvas>
+        <div id="preview-meta">
+          <span>NAME</span> —<br>
+          <span>TYPE</span> —<br>
+          <span>SIZE</span> —
+        </div>
+      </div>
+
+      <!-- Asset Grid -->
+      <div id="asset-grid"></div>
+    </div>
+
+    <!-- GEMINI PANEL (replaces MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API) -->
+    <div class="panel" id="panel-gemini">
+      <div class="section-header">⚡ GEMINI AI PIPELINE</div>
+      <div id="gemini-form">
+        <textarea class="input-field" id="gemini-prompt" rows="4"
+          placeholder="Describe an asset, mechanic, or schema to generate..."></textarea>
+        <button class="cyber-btn" id="gemini-btn">▶ EXECUTE PROMPT</button>
+        <div class="section-header" style="margin-top:6px;">OUTPUT STREAM</div>
+        <div id="gemini-output"><span class="output-thinking">awaiting prompt...</span></div>
+      </div>
+    </div>
+
+    <!-- DATABASE PANEL (replaces Room DB / KSP annotations) -->
+    <div class="panel" id="panel-database">
+      <div class="section-header">🗄 INDEXEDDB STORE</div>
+      <div style="margin-bottom:10px; display:flex; gap:6px;">
+        <button class="cyber-btn" id="db-clear-btn" style="flex:1;font-size:9px;padding:7px;">CLEAR DB</button>
+        <button class="cyber-btn" id="db-export-btn" style="flex:1;font-size:9px;padding:7px;">EXPORT JSON</button>
+      </div>
+      <table id="db-table">
+        <thead>
+          <tr><th>KEY</th><th>VALUE</th></tr>
+        </thead>
+        <tbody id="db-tbody">
+          <tr><td colspan="2" style="color:var(--text-dim);font-size:10px;">loading store...</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- CONFIG PANEL (replaces secrets Gradle plugin + .env.example) -->
+    <div class="panel" id="panel-config">
+      <div class="section-header">🔑 RUNTIME CONFIG</div>
+      <p class="config-hint" style="margin-bottom:12px;">
+        Keys are stored in IndexedDB only — never cached by SW, never committed to git.
+        Replaces the Gradle secrets plugin / .env.example pattern.
+      </p>
+
+      <div class="config-row">
+        <div class="config-label">GEMINI_API_KEY</div>
+        <div class="config-hint">Required for AI pipeline tab. Get yours at ai.google.dev</div>
+        <input type="password" class="input-field" id="gemini-key-input"
+          placeholder="AIza...">
+        <button class="cyber-btn" id="save-key-btn" style="margin-top:6px;">SAVE KEY TO DB</button>
+        <div id="key-status" class="pill-red status-pill">NOT SET</div>
+      </div>
+
+      <div class="config-row">
+        <div class="config-label">PWA VERSION</div>
+        <div class="config-hint" id="pwa-version-display">meta-dev-v1</div>
+      </div>
+
+      <div class="config-row">
+        <div class="config-label">SW CACHE</div>
+        <button class="cyber-btn" id="clear-cache-btn" style="margin-top:4px;">PURGE ALL CACHES</button>
+      </div>
+
+      <div class="config-row">
+        <div class="config-label">DEAD FILES TO DELETE FROM REPO</div>
+        <div class="config-hint" style="color:var(--red);">
+          app/<br>
+          gradle/<br>
+          build.gradle.kts<br>
+          settings.gradle.kts<br>
+          gradle.properties<br>
+          assets/.aistudio<br>
+          .env.example
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /panels -->
+
+  <!-- ── HUD BOTTOM ──────────────────────────────────────── -->
+  <div id="hud-bottom">
+    <div id="ticker"><span id="ticker-inner">META-DEV ENGINE · CYBERPUNK ASSET PIPELINE · GEMINI CONNECTED · PWA OFFLINE READY · INDEXEDDB ACTIVE · TOUCH ONLY · ANDROID CHROME · </span></div>
+    <div id="clock">--:--</div>
+  </div>
+
+</div><!-- /app -->
+
+<div id="toast"></div>
+
+<!-- ── RUNTIME CONFIG (optional — never commit with real key) -->
+<!-- <script src="config.js"></script> -->
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+//  META-DEV ENGINE — PWA Runtime
+//  Converted from: Jetpack Compose + Room DB + Gemini server-side
+// ═══════════════════════════════════════════════════════════════
+
+// ── Asset registry (was: Room DB @Entity tables) ────────────
+const ASSET_REGISTRY = [
+  { id:'tilemap-16x16',  type:'TILEMAP',  name:'OpenGameArt 16×16 Tilemap',  tag:'16×16 · OGA-BY 3.0',  size:'32KB' },
+  { id:'sprite-runner',  type:'SPRITE',   name:'Runner Cycle Sheet',          tag:'8-frame · 64×64',      size:'12KB' },
+  { id:'sprite-mascot',  type:'SPRITE',   name:'Mascot Roster · 15 Teams',    tag:'32×32 · recolored',    size:'48KB' },
+  { id:'audio-crowd',    type:'AUDIO',    name:'Crowd Ambient Loop',          tag:'OGG · 44.1kHz',        size:'180KB' },
+  { id:'audio-hit',      type:'AUDIO',    name:'Tackle Hit SFX',              tag:'WAV · 16-bit',         size:'22KB' },
+  { id:'audio-td',       type:'AUDIO',    name:'Touchdown Fanfare',           tag:'OGG · stereo',         size:'95KB' },
+  { id:'data-rpg',       type:'SCHEMA',   name:'RPG Schema · 150 vars',       tag:'JSON · career mode',   size:'8KB'  },
+  { id:'data-teams',     type:'SCHEMA',   name:'Team Roster · 15 entries',    tag:'JSON · stats + logos', size:'4KB'  },
+  { id:'data-plays',     type:'SCHEMA',   name:'Play Catalog',                tag:'JSON · offense/def',   size:'6KB'  },
+  { id:'tilemap-field',  type:'TILEMAP',  name:'Gridiron Field Tiles',        tag:'16×16 · grass/turf',   size:'28KB' },
+  { id:'sprite-ui',      type:'SPRITE',   name:'HUD & UI Elements',           tag:'9-slice · cyberpunk',  size:'18KB' },
+  { id:'audio-menu',     type:'AUDIO',    name:'Main Menu Track',             tag:'OGG · loop · 90BPM',   size:'2.1MB'},
+  { id:'data-careers',   type:'SCHEMA',   name:'Career Save Schema',          tag:'JSON · IndexedDB',     size:'3KB'  },
+  { id:'sprite-effects', type:'SPRITE',   name:'VFX Spritesheet',             tag:'particles · 16-frame', size:'24KB' },
+  { id:'data-config',    type:'CONFIG',   name:'Engine Config',               tag:'JSON · runtime',       size:'1KB'  },
+];
+
+const TYPE_COLORS = {
+  TILEMAP: '#ffd700',
+  SPRITE:  '#00ff88',
+  AUDIO:   '#ff88ff',
+  SCHEMA:  '#00ffff',
+  CONFIG:  '#ff8800',
+};
+
+// ── State ───────────────────────────────────────────────────
+let selectedAsset = null;
+let db = null;
+let geminiKey = null;
+
+// ── IndexedDB init (replaces Room DB / KSP) ─────────────────
+function initDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open('meta-dev-engine', 1);
+    req.onupgradeneeded = e => {
+      const d = e.target.result;
+      if (!d.objectStoreNames.contains('config'))
+        d.createObjectStore('config', { keyPath: 'key' });
+      if (!d.objectStoreNames.contains('assets'))
+        d.createObjectStore('assets', { keyPath: 'id' });
+      if (!d.objectStoreNames.contains('gemini_history'))
+        d.createObjectStore('gemini_history', { autoIncrement: true });
+    };
+    req.onsuccess = e => resolve(e.target.result);
+    req.onerror   = e => reject(e.target.error);
+  });
+}
+
+function dbGet(store, key) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).get(key);
+    req.onsuccess = e => res(e.target.result);
+    req.onerror   = e => rej(e.target.error);
+  });
+}
+
+function dbPut(store, value) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).put(value);
+    req.onsuccess = e => res(e.target.result);
+    req.onerror   = e => rej(e.target.error);
+  });
+}
+
+function dbGetAll(store) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readonly');
+    const req = tx.objectStore(store).getAll();
+    req.onsuccess = e => res(e.target.result);
+    req.onerror   = e => rej(e.target.error);
+  });
+}
+
+function dbClear(store) {
+  return new Promise((res, rej) => {
+    const tx = db.transaction(store, 'readwrite');
+    const req = tx.objectStore(store).clear();
+    req.onsuccess = () => res();
+    req.onerror   = e => rej(e.target.error);
+  });
+}
+
+// ── Service Worker (replaces android.application bundle) ────
+async function initSW() {
+  const pill = document.getElementById('sw-status');
+  if ('serviceWorker' in navigator) {
+    try {
+      const reg = await navigator.serviceWorker.register('/work/sw.js', { scope: '/work/' });
+      pill.textContent = 'SW ✓';
+      pill.className = 'status-pill pill-green';
+      console.log('[SW] registered', reg.scope);
+    } catch (e) {
+      pill.textContent = 'SW ✗';
+      pill.className = 'status-pill pill-red';
+    }
+  } else {
+    pill.textContent = 'SW N/A';
+    pill.className = 'status-pill pill-yellow';
+  }
+}
+
+// ── Asset browser rendering ──────────────────────────────────
+function renderAssets() {
+  const grid = document.getElementById('asset-grid');
+  grid.innerHTML = '';
+  ASSET_REGISTRY.forEach(asset => {
+    const card = document.createElement('div');
+    card.className = 'asset-card';
+    card.dataset.id = asset.id;
+    const typeColor = TYPE_COLORS[asset.type] || 'var(--cyan)';
+    card.innerHTML = `
+      <div class="asset-type" style="color:${typeColor}">${asset.type}</div>
+      <div class="asset-name">${asset.name}</div>
+      <div class="asset-tag">${asset.tag}</div>
+    `;
+    card.addEventListener('touchstart', () => selectAsset(asset), { passive: true });
+    grid.appendChild(card);
+  });
+  // Auto-select first
+  selectAsset(ASSET_REGISTRY[0]);
+}
+
+function selectAsset(asset) {
+  selectedAsset = asset;
+  document.querySelectorAll('.asset-card').forEach(c => {
+    c.classList.toggle('selected', c.dataset.id === asset.id);
+  });
+  // Update preview
+  const meta = document.getElementById('preview-meta');
+  const typeColor = TYPE_COLORS[asset.type] || 'var(--cyan)';
+  meta.innerHTML = `
+    <span style="color:${typeColor}">NAME</span> ${asset.name}<br>
+    <span style="color:${typeColor}">TYPE</span> ${asset.type}<br>
+    <span style="color:${typeColor}">SIZE</span> ${asset.size} · ${asset.tag}
+  `;
+  drawPreview(asset);
+  // Save selection to IndexedDB
+  if (db) dbPut('assets', { id: 'last_selected', value: asset.id });
+}
+
+// ── Canvas preview renderer ──────────────────────────────────
+function drawPreview(asset) {
+  const canvas = document.getElementById('preview-canvas');
+  const ctx = canvas.getContext('2d');
+  const W = canvas.width, H = canvas.height;
+  const typeColor = TYPE_COLORS[asset.type] || '#00ffff';
+
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = '#0a0f1a';
+  ctx.fillRect(0, 0, W, H);
+
+  // Grid bg
+  ctx.strokeStyle = 'rgba(0,255,255,0.06)';
+  ctx.lineWidth = 1;
+  for (let x = 0; x < W; x += 16) { ctx.beginPath(); ctx.moveTo(x,0); ctx.lineTo(x,H); ctx.stroke(); }
+  for (let y = 0; y < H; y += 16) { ctx.beginPath(); ctx.moveTo(0,y); ctx.lineTo(W,y); ctx.stroke(); }
+
+  // Type-specific preview
+  if (asset.type === 'TILEMAP') {
+    for (let tx = 0; tx < 12; tx++) {
+      for (let ty = 0; ty < 4; ty++) {
+        const c = Math.random() > 0.3 ? typeColor : 'rgba(0,255,255,0.15)';
+        ctx.fillStyle = c;
+        ctx.globalAlpha = 0.4 + Math.random() * 0.4;
+        ctx.fillRect(tx * 16 + 24, ty * 16 + 8, 14, 14);
+      }
+    }
+    ctx.globalAlpha = 1;
+  } else if (asset.type === 'SPRITE') {
+    for (let f = 0; f < 8; f++) {
+      ctx.fillStyle = typeColor;
+      ctx.globalAlpha = 0.6;
+      ctx.fillRect(f * 36 + 8, 20, 28, 40);
+      ctx.fillStyle = '#0a0f1a';
+      ctx.globalAlpha = 1;
+      ctx.fillRect(f * 36 + 12, 24, 20, 8);
+    }
+  } else if (asset.type === 'AUDIO') {
+    ctx.strokeStyle = typeColor;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i < W; i++) {
+      const y = H/2 + Math.sin(i * 0.12) * (H * 0.3) * Math.sin(i * 0.03);
+      i === 0 ? ctx.moveTo(i, y) : ctx.lineTo(i, y);
+    }
+    ctx.globalAlpha = 0.8;
+    ctx.stroke();
+    ctx.globalAlpha = 1;
+  } else if (asset.type === 'SCHEMA') {
+    ctx.fillStyle = typeColor;
+    ctx.font = '10px Share Tech Mono';
+    const lines = ['{ "schema":', '  "version": 1,', '  "vars": 150,', '  "career": true }'];
+    lines.forEach((line, i) => {
+      ctx.globalAlpha = 1 - i * 0.15;
+      ctx.fillText(line, 10, 20 + i * 16);
+    });
+    ctx.globalAlpha = 1;
+  } else {
+    ctx.fillStyle = typeColor;
+    ctx.font = '10px Share Tech Mono';
+    ctx.globalAlpha = 0.8;
+    ctx.fillText(asset.name, 10, H/2 + 4);
+    ctx.globalAlpha = 1;
+  }
+
+  // Overlay label
+  ctx.fillStyle = typeColor;
+  ctx.font = 'bold 9px Orbitron';
+  ctx.globalAlpha = 0.6;
+  ctx.fillText(asset.type, W - 60, H - 6);
+  ctx.globalAlpha = 1;
+}
+
+// ── Tab navigation ───────────────────────────────────────────
+function initTabs() {
+  document.querySelectorAll('.tab-btn').forEach(btn => {
+    btn.addEventListener('touchstart', () => {
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+      if (btn.dataset.tab === 'database') refreshDBView();
+    }, { passive: true });
+  });
+}
+
+// ── Gemini API (replaces MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API) ──
+async function callGemini(prompt) {
+  if (!geminiKey) {
+    return '⚠ No API key set. Go to CONFIG tab and save your Gemini key.';
+  }
+  const res = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${geminiKey}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        systemInstruction: {
+          parts: [{ text: 'You are the Meta-Dev Engine AI. You help design game mechanics, RPG schemas, asset pipelines, and cyberpunk game systems. Be concise, technical, and creative.' }]
+        },
+        generationConfig: { maxOutputTokens: 512, temperature: 0.8 }
+      })
+    }
+  );
+  if (!res.ok) throw new Error(`Gemini API error: ${res.status}`);
+  const data = await res.json();
+  return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'No response.';
+}
+
+function initGemini() {
+  const btn = document.getElementById('gemini-btn');
+  const output = document.getElementById('gemini-output');
+  const promptEl = document.getElementById('gemini-prompt');
+
+  btn.addEventListener('touchstart', async () => {
+    const prompt = promptEl.value.trim();
+    if (!prompt) return;
+    btn.disabled = true;
+    output.innerHTML = '<span class="output-thinking">⚡ streaming...</span>';
+    try {
+      const result = await callGemini(prompt);
+      output.textContent = result;
+      if (db) dbPut('gemini_history', { prompt, result, ts: Date.now() });
+    } catch (e) {
+      output.textContent = '⚠ Error: ' + e.message;
+    } finally {
+      btn.disabled = false;
+    }
+  }, { passive: true });
+}
+
+// ── DB panel view ────────────────────────────────────────────
+async function refreshDBView() {
+  const tbody = document.getElementById('db-tbody');
+  try {
+    const [configs, assets] = await Promise.all([
+      dbGetAll('config'),
+      dbGetAll('assets'),
+    ]);
+    const rows = [
+      ...configs.map(r => ({ k: 'config:' + r.key, v: r.key === 'gemini_key' ? '••••••••' : JSON.stringify(r.value) })),
+      ...assets.map(r => ({ k: 'assets:' + r.id, v: JSON.stringify(r.value || r).slice(0, 60) })),
+    ];
+    if (!rows.length) {
+      tbody.innerHTML = '<tr><td colspan="2" style="color:var(--text-dim)">empty store</td></tr>';
+      return;
+    }
+    tbody.innerHTML = rows.map(r =>
+      `<tr><td class="db-key">${r.k}</td><td class="db-val">${r.v}</td></tr>`
+    ).join('');
+  } catch (e) {
+    tbody.innerHTML = `<tr><td colspan="2" style="color:var(--red)">DB error: ${e.message}</td></tr>`;
+  }
+}
+
+// ── Config panel ─────────────────────────────────────────────
+function initConfig() {
+  const keyInput  = document.getElementById('gemini-key-input');
+  const saveBtn   = document.getElementById('save-key-btn');
+  const keyStatus = document.getElementById('key-status');
+  const clearBtn  = document.getElementById('clear-cache-btn');
+  const dbClearBtn = document.getElementById('db-clear-btn');
+  const dbExportBtn = document.getElementById('db-export-btn');
+
+  saveBtn.addEventListener('touchstart', async () => {
+    const key = keyInput.value.trim();
+    if (!key) return;
+    geminiKey = key;
+    await dbPut('config', { key: 'gemini_key', value: key });
+    keyInput.value = '';
+    keyStatus.textContent = 'KEY SET ✓';
+    keyStatus.className = 'status-pill pill-green';
+    showToast('Gemini key saved to IndexedDB');
+  }, { passive: true });
+
+  clearBtn.addEventListener('touchstart', () => {
+    if (navigator.serviceWorker.controller) {
+      navigator.serviceWorker.controller.postMessage('CLEAR_CACHE');
+      showToast('Cache purged');
+    }
+  }, { passive: true });
+
+  dbClearBtn.addEventListener('touchstart', async () => {
+    await Promise.all([dbClear('config'), dbClear('assets')]);
+    geminiKey = null;
+    keyStatus.textContent = 'NOT SET';
+    keyStatus.className = 'status-pill pill-red';
+    refreshDBView();
+    showToast('IndexedDB cleared');
+  }, { passive: true });
+
+  dbExportBtn.addEventListener('touchstart', async () => {
+    const [configs, assets] = await Promise.all([dbGetAll('config'), dbGetAll('assets')]);
+    const blob = new Blob([JSON.stringify({ configs, assets }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'meta-dev-export.json';
+    a.click();
+  }, { passive: true });
+}
+
+// ── Clock ────────────────────────────────────────────────────
+function startClock() {
+  const el = document.getElementById('clock');
+  function tick() {
+    const now = new Date();
+    el.textContent = now.toLocaleTimeString('en-US', { hour12: false, hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+  tick();
+  setInterval(tick, 1000);
+}
+
+// ── Toast ────────────────────────────────────────────────────
+function showToast(msg, duration = 2200) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), duration);
+}
+
+// ── Boot sequence ────────────────────────────────────────────
+async function boot() {
+  // 1. Service Worker
+  await initSW();
+
+  // 2. IndexedDB (replaces Room DB)
+  try {
+    db = await initDB();
+    const dbPill = document.getElementById('db-status');
+    dbPill.textContent = 'DB ✓';
+    dbPill.className = 'status-pill pill-cyan';
+
+    // Restore saved Gemini key
+    const stored = await dbGet('config', 'gemini_key');
+    if (stored?.value) {
+      geminiKey = stored.value;
+      document.getElementById('key-status').textContent = 'KEY SET ✓';
+      document.getElementById('key-status').className = 'status-pill pill-green';
+    }
+  } catch (e) {
+    console.error('[DB] init failed', e);
+    document.getElementById('db-status').textContent = 'DB ✗';
+    document.getElementById('db-status').className = 'status-pill pill-red';
+  }
+
+  // 3. UI
+  initTabs();
+  renderAssets();
+  initGemini();
+  initConfig();
+  startClock();
+
+  showToast('META-DEV ENGINE ONLINE');
+}
+
+// ── GO ───────────────────────────────────────────────────────
+window.addEventListener('load', boot);
+</script>
+</body>
+</html>
