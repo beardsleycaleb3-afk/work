@@ -1,27 +1,18 @@
-# ── Secrets (replaces secrets Gradle plugin) ─────────────────
-config.js
-.env
-.env.local
-.env.production
-
-# ── PWA build artifacts ───────────────────────────────────────
-node_modules/
-dist/
-.cache/
-
-# ── Editor & OS junk ─────────────────────────────────────────
+*.iml
+.gradle
+.kotlin
+/local.properties
+/.idea/caches
+/.idea/libraries
+/.idea/modules.xml
+/.idea/workspace.xml
+/.idea/navEditor.xml
+/.idea/assetWizardSettings.xml
 .DS_Store
-Thumbs.db
-*.swp
-*.swo
-.vscode/
-.idea/
-
-# ── Dead Android/Gradle layer (safe to delete these files) ───
-# app/
-# gradle/
-# build.gradle.kts
-# settings.gradle.kts
-# gradle.properties
-# assets/.aistudio
-# .env.example
+/build
+/captures
+.externalNativeBuild
+.cxx
+local.properties
+.env
+debug.keystore
