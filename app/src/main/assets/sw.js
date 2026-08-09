@@ -1,10 +1,9 @@
 // Service Worker for offline web caching and PWA asset pipeline export
-const CACHE_NAME = 'work-v1';
+const CACHE_NAME = 'engine-os-v1';
 const ASSETS_TO_CACHE = [
   './',
   './index.html',
-  './manifest.json',
-  './sw.js'
+  './manifest.json'
 ];
 
 self.addEventListener('install', (event) => {
