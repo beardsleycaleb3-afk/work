@@ -130,6 +130,241 @@
       box-shadow: 0 0 12px var(--accent-color);
     }
     
+    /* Mode Switcher Tabs */
+    .app-mode-nav {
+      display: flex;
+      gap: 8px;
+      margin: 16px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 10px;
+      justify-content: center;
+    }
+    .mode-tab-btn {
+      background: rgba(0, 0, 0, 0.3);
+      color: var(--muted-text);
+      border: 1px solid var(--btn-border);
+      padding: 6px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-tab-btn.active, .mode-tab-btn:hover {
+      background: var(--accent-color);
+      color: var(--card-bg);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+
+    /* Pipeline Simulator Styles */
+    .pipeline-simulator {
+      text-align: left;
+      margin-top: 10px;
+      display: none;
+    }
+    .pipeline-simulator.active {
+      display: block;
+    }
+    .pipeline-section-title {
+      font-size: 0.85rem;
+      color: var(--accent-color);
+      font-weight: bold;
+      margin-bottom: 10px;
+      letter-spacing: 0.8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .source-chip {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.7rem;
+      color: var(--text-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.2s ease;
+    }
+    .source-chip.connected {
+      border-color: var(--badge-bg);
+      background: rgba(57, 255, 20, 0.1);
+      color: var(--badge-bg);
+    }
+    .source-chip:hover {
+      border-color: var(--accent-color);
+    }
+    .source-chip .chip-status {
+      font-size: 0.65rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid currentColor;
+    }
+
+    /* Flow Graph Map */
+    .flow-map-container {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--btn-border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 16px;
+    }
+    .flow-nodes {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 0.68rem;
+    }
+    .flow-node {
+      background: var(--card-bg);
+      border: 1px solid var(--accent-color);
+      padding: 8px 6px;
+      border-radius: 8px;
+      text-align: center;
+      flex: 1;
+      min-width: 0;
+    }
+    .flow-node.active-node {
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
+    .flow-arrow {
+      color: var(--accent-color);
+      font-weight: bold;
+      font-size: 0.9rem;
+    }
+    .flow-stats-row {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(255,255,255,0.1);
+      font-size: 0.65rem;
+      color: var(--muted-text);
+    }
+    .flow-stat-item strong {
+      color: var(--badge-bg);
+    }
+
+    /* Dual Assistants Workbench */
+    .assistants-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .assistant-card {
+      background: rgba(0, 0, 0, 0.25);
+      border: 1px solid var(--accent-color);
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .assistant-card.beta {
+      border-color: var(--badge-bg);
+    }
+    .assistant-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+    .assistant-avatar {
+      font-size: 1.3rem;
+      background: rgba(0,0,0,0.4);
+      padding: 4px;
+      border-radius: 6px;
+    }
+    .assistant-name {
+      font-size: 0.75rem;
+      font-weight: bold;
+      color: var(--accent-color);
+    }
+    .assistant-card.beta .assistant-name {
+      color: var(--badge-bg);
+    }
+    .assistant-role {
+      font-size: 0.62rem;
+      color: var(--muted-text);
+    }
+    .assistant-btn {
+      width: 100%;
+      background: transparent;
+      border: 1px solid var(--btn-border);
+      color: var(--text-color);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.65rem;
+      cursor: pointer;
+      margin-top: 8px;
+      transition: all 0.2s ease;
+    }
+    .assistant-btn:hover {
+      background: var(--accent-color);
+      color: var(--card-bg);
+    }
+    .assistant-card.beta .assistant-btn {
+      border-color: var(--badge-bg);
+    }
+    .assistant-card.beta .assistant-btn:hover {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+    }
+
+    /* Simulation Stream Output */
+    .pipeline-actions {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .run-pipeline-btn {
+      flex: 1;
+      background: var(--accent-color);
+      color: var(--card-bg);
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-weight: bold;
+      font-size: 0.8rem;
+      cursor: pointer;
+      box-shadow: 0 4px 12px var(--accent-glow);
+      transition: all 0.2s ease;
+    }
+    .run-pipeline-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 16px var(--accent-color);
+    }
+    .log-terminal {
+      background: rgba(5, 5, 10, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 8px;
+      padding: 10px;
+      font-size: 0.65rem;
+      color: #39FF14;
+      height: 110px;
+      overflow-y: auto;
+      font-family: monospace;
+      line-height: 1.35;
+    }
+    .log-line {
+      margin-bottom: 4px;
+    }
+    .log-line.alpha { color: #00F0FF; }
+    .log-line.beta { color: #FF007F; }
+    .log-line.system { color: #F8FAFC; }
+
     /* Resource Browser Container */
     .resource-browser {
       margin-top: 20px;
@@ -519,6 +754,36 @@
         transform: scale(1);
       }
     }
+
+    @keyframes slideInFromLeft {
+      0% {
+        opacity: 0;
+        transform: translateX(-28px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    @keyframes slideInFromRight {
+      0% {
+        opacity: 0;
+        transform: translateX(28px);
+      }
+      100% {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .slide-in-left {
+      animation: slideInFromLeft 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    .slide-in-right {
+      animation: slideInFromRight 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
   </style>
 </head>
 <body>
@@ -532,8 +797,18 @@
       </button>
     </div>
 
+    <!-- APP MODE NAV TABS -->
+    <div class="app-mode-nav">
+      <button class="mode-tab-btn active" id="tabResourceBtn" onclick="switchAppMode('resources')">
+        📂 OS RESOURCE BROWSER
+      </button>
+      <button class="mode-tab-btn" id="tabPipelineBtn" onclick="switchAppMode('pipeline')">
+        ⚡ PIPELINE & DUAL ASSISTANTS
+      </button>
+    </div>
+
     <!-- RESOURCE BROWSER SECTION -->
-    <div class="resource-browser">
+    <div class="resource-browser" id="resourceBrowserSection">
       <div class="resource-header">
         <span class="resource-title">📂 OS RESOURCE BROWSER</span>
         <div class="resource-controls">
@@ -564,6 +839,95 @@
       <div class="asset-detail-bar" id="assetDetailBar" onclick="if (activeAsset) openResourceModal()">
         <span>Selected Asset: <span class="asset-detail-name" id="selectedAssetName">OpenGameArt</span></span>
         <span id="selectedAssetSpec">16x16 Tilemap (Click to view full specs 🔍)</span>
+      </div>
+    </div>
+
+    <!-- PIPELINE & DUAL ASSISTANTS SIMULATOR SECTION -->
+    <div class="pipeline-simulator" id="pipelineSimulatorSection">
+      <div class="pipeline-section-title">
+        <span>🔗 LINKED INPUT & OUTPUT SOURCES</span>
+        <span style="font-size: 0.65rem; color: var(--badge-bg);" id="connectedCountLabel">5 SOURCES LINKED</span>
+      </div>
+
+      <div class="sources-grid" id="sourcesGrid">
+        <!-- Rendered via JS -->
+      </div>
+
+      <!-- VISUAL DATA FLOW GRAPH -->
+      <div class="flow-map-container">
+        <div class="flow-nodes">
+          <div class="flow-node active-node">
+            <div>📥 LINKED INPUTS</div>
+            <strong style="color: var(--accent-color);" id="flowInputSummary">5 Sources</strong>
+          </div>
+          <div class="flow-arrow">➔</div>
+          <div class="flow-node">
+            <div>🤖 ASSISTANT ALPHA</div>
+            <strong style="color: #00F0FF;">Architect AI</strong>
+          </div>
+          <div class="flow-arrow">⚡</div>
+          <div class="flow-node">
+            <div>🤖 ASSISTANT BETA</div>
+            <strong style="color: #FF007F;">Inspector AI</strong>
+          </div>
+          <div class="flow-arrow">➔</div>
+          <div class="flow-node active-node">
+            <div>📤 TARGET OUTPUT</div>
+            <strong style="color: var(--badge-bg);" id="flowTargetOutput">Native APK Stream</strong>
+          </div>
+        </div>
+
+        <div class="flow-stats-row">
+          <span class="flow-stat-item">Processing Delay: <strong id="statDelay">4.2ms</strong></span>
+          <span class="flow-stat-item">Memory Footprint: <strong id="statMem">12.4 MB</strong></span>
+          <span class="flow-stat-item">Pipeline Integrity: <strong id="statIntegrity">99.8%</strong></span>
+        </div>
+      </div>
+
+      <!-- DUAL ASSISTANTS WORKBENCH -->
+      <div class="pipeline-section-title">
+        <span>🤖 DUAL ASSISTANT WORKBENCH</span>
+      </div>
+
+      <div class="assistants-grid">
+        <!-- ASSISTANT ALPHA (SYSTEM ARCHITECT) -->
+        <div class="assistant-card">
+          <div class="assistant-header">
+            <div class="assistant-avatar">🤖</div>
+            <div>
+              <div class="assistant-name">ASSISTANT ALPHA</div>
+              <div class="assistant-role">System Architect & Optimizer</div>
+            </div>
+          </div>
+          <button class="assistant-btn" onclick="triggerAssistant('alpha', 'optimize')">⚡ OPTIMIZE INPUT NODES</button>
+          <button class="assistant-btn" onclick="triggerAssistant('alpha', 'memory')">📊 AUDIT MEMORY MATRIX</button>
+        </div>
+
+        <!-- ASSISTANT BETA (CONTENT INSPECTOR) -->
+        <div class="assistant-card beta">
+          <div class="assistant-header">
+            <div class="assistant-avatar">🔍</div>
+            <div>
+              <div class="assistant-name">ASSISTANT BETA</div>
+              <div class="assistant-role">Content & QA Inspector</div>
+            </div>
+          </div>
+          <button class="assistant-btn" onclick="triggerAssistant('beta', 'inspect')">🔎 INSPECT ASSET INTEGRITY</button>
+          <button class="assistant-btn" onclick="triggerAssistant('beta', 'schema')">🧪 VERIFY ROOM DB SCHEMA</button>
+        </div>
+      </div>
+
+      <!-- PIPELINE EXECUTION & TERMINAL LOGS -->
+      <div class="pipeline-actions">
+        <button class="run-pipeline-btn" onclick="runFullPipelineSimulation()">
+          ▶ SIMULATE LINKED INPUT-TO-OUTPUT PIPELINE
+        </button>
+      </div>
+
+      <div class="log-terminal" id="logTerminal">
+        <div class="log-line system">[SYSTEM] Multi-Source Pipeline Initialized. Dual Assistant Agents Active.</div>
+        <div class="log-line alpha">[ALPHA] Architect AI: Listening to connected source node inputs.</div>
+        <div class="log-line beta">[BETA] Inspector AI: Monitoring schema transformation integrity.</div>
       </div>
     </div>
   </div>
@@ -807,7 +1171,154 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       initResourceBrowser();
+      initPipelineSources();
     });
+
+    // Pipeline & Dual Assistant Simulator Logic
+    const PIPELINE_SOURCES = [
+      { id: 'assets', name: '🎨 Assets Pipeline', connected: true, type: '2D/3D Sprites' },
+      { id: 'kernel', name: '⚙️ Engine Kernel', connected: true, type: 'C++ GDScript Runtime' },
+      { id: 'art2d', name: '🖌️ 2D Digital Art', connected: true, type: 'Aseprite Atlas' },
+      { id: 'paint', name: '🎭 Paint Software', connected: false, type: 'GLSL Brush Engine' },
+      { id: 'model3d', name: '📦 3D Model Pipeline', connected: true, type: 'GLTF Mesh' },
+      { id: 'roomdb', name: '🗄️ Room Local DB', connected: true, type: 'SQLite Schema' }
+    ];
+
+    let currentAppMode = 'resources';
+
+    function switchAppMode(mode) {
+      currentAppMode = mode;
+      const resTab = document.getElementById('tabResourceBtn');
+      const pipeTab = document.getElementById('tabPipelineBtn');
+      const resSection = document.getElementById('resourceBrowserSection');
+      const pipeSection = document.getElementById('pipelineSimulatorSection');
+
+      // Reset previous animation classes
+      resSection.classList.remove('slide-in-left', 'slide-in-right');
+      pipeSection.classList.remove('slide-in-left', 'slide-in-right');
+
+      if (mode === 'resources') {
+        resTab.classList.add('active');
+        pipeTab.classList.remove('active');
+        pipeSection.style.display = 'none';
+        pipeSection.classList.remove('active');
+
+        resSection.style.display = 'block';
+        void resSection.offsetWidth; // Force reflow for keyframe animation restart
+        resSection.classList.add('slide-in-left');
+      } else {
+        pipeTab.classList.add('active');
+        resTab.classList.remove('active');
+        resSection.style.display = 'none';
+
+        pipeSection.style.display = 'block';
+        pipeSection.classList.add('active');
+        void pipeSection.offsetWidth; // Force reflow for keyframe animation restart
+        pipeSection.classList.add('slide-in-right');
+        initPipelineSources();
+      }
+    }
+
+    function initPipelineSources() {
+      const grid = document.getElementById('sourcesGrid');
+      if (!grid) return;
+      grid.innerHTML = PIPELINE_SOURCES.map(src => `
+        <div class="source-chip ${src.connected ? 'connected' : ''}" onclick="toggleSourceNode('${src.id}')">
+          <span>${src.name}</span>
+          <span class="chip-status">${src.connected ? 'LINKED' : 'OFFLINE'}</span>
+        </div>
+      `).join('');
+
+      updatePipelineMetrics();
+    }
+
+    function toggleSourceNode(sourceId) {
+      const src = PIPELINE_SOURCES.find(s => s.id === sourceId);
+      if (src) {
+        src.connected = !src.connected;
+        initPipelineSources();
+        addLogLine('system', `Source node '${src.name}' status changed to ${src.connected ? 'LINKED' : 'DISCONNECTED'}.`);
+      }
+    }
+
+    function updatePipelineMetrics() {
+      const connectedCount = PIPELINE_SOURCES.filter(s => s.connected).length;
+      const countLabel = document.getElementById('connectedCountLabel');
+      const summaryLabel = document.getElementById('flowInputSummary');
+      if (countLabel) countLabel.textContent = `${connectedCount} SOURCES LINKED`;
+      if (summaryLabel) summaryLabel.textContent = `${connectedCount} Active Nodes`;
+
+      const delay = (connectedCount * 0.85 + 0.5).toFixed(1);
+      const mem = (connectedCount * 2.4 + 1.2).toFixed(1);
+      const integrity = connectedCount > 0 ? (100 - (6 - connectedCount) * 0.4).toFixed(1) : "0.0";
+
+      const elDelay = document.getElementById('statDelay');
+      const elMem = document.getElementById('statMem');
+      const elIntegrity = document.getElementById('statIntegrity');
+
+      if (elDelay) elDelay.textContent = `${delay}ms`;
+      if (elMem) elMem.textContent = `${mem} MB`;
+      if (elIntegrity) elIntegrity.textContent = `${integrity}%`;
+    }
+
+    function addLogLine(agent, text) {
+      const terminal = document.getElementById('logTerminal');
+      if (!terminal) return;
+      const div = document.createElement('div');
+      div.className = `log-line ${agent}`;
+      const timestamp = new Date().toLocaleTimeString('en-US', { hour12: false });
+      div.textContent = `[${timestamp}] ${text}`;
+      terminal.appendChild(div);
+      terminal.scrollTop = terminal.scrollHeight;
+    }
+
+    function triggerAssistant(assistant, action) {
+      const activeSources = PIPELINE_SOURCES.filter(s => s.connected).map(s => s.name.split(' ').slice(1).join(' ')).join(', ');
+
+      if (assistant === 'alpha') {
+        if (action === 'optimize') {
+          addLogLine('alpha', `[ARCHITECT AI] Analyzing active input nodes: [${activeSources || 'None'}].`);
+          addLogLine('alpha', `[ARCHITECT AI] Optimization complete: Allocation packed with 16-byte buffer alignment. Gain: +18% throughput.`);
+        } else if (action === 'memory') {
+          addLogLine('alpha', `[ARCHITECT AI] Memory matrix audit: VRAM cache = 8.2MB, SQLite Room buffer = 4.2MB. Zero leaks detected.`);
+        }
+      } else if (assistant === 'beta') {
+        if (action === 'inspect') {
+          addLogLine('beta', `[INSPECTOR AI] Inspecting linked texture assets & shader canvas vectors...`);
+          addLogLine('beta', `[INSPECTOR AI] Assets pass validation: 0 corrupted headers, 100% color profile alignment.`);
+        } else if (action === 'schema') {
+          addLogLine('beta', `[INSPECTOR AI] Verifying Room SQLite Database Schema v2 compatibility...`);
+          addLogLine('beta', `[INSPECTOR AI] Schema synchronized across Kotlin ViewModel state and Web assets.`);
+        }
+      }
+    }
+
+    function runFullPipelineSimulation() {
+      const connected = PIPELINE_SOURCES.filter(s => s.connected);
+      if (connected.length === 0) {
+        addLogLine('system', `⚠️ Cannot run pipeline simulation: No input sources are connected!`);
+        return;
+      }
+
+      addLogLine('system', `▶ STARTING FULL PIPELINE SIMULATION with ${connected.length} linked sources...`);
+
+      setTimeout(() => {
+        addLogLine('alpha', `[ALPHA] Ingesting multi-source streams: ${connected.map(s => s.name).join(' | ')}.`);
+      }, 300);
+
+      setTimeout(() => {
+        addLogLine('beta', `[BETA] Verifying data integrity, Room DB serialization, and shader asset bounds...`);
+      }, 700);
+
+      setTimeout(() => {
+        addLogLine('alpha', `[ALPHA] Applying zero-copy buffer transfer to Native Compose WebView container...`);
+      }, 1100);
+
+      setTimeout(() => {
+        addLogLine('system', `✅ PIPELINE SIMULATION SUCCESSFUL! Transferred outputs compiled to Native Stream.`);
+        updatePipelineMetrics();
+      }, 1500);
+    }
 
     // Inlined Service Worker logic via Blob
     if ('serviceWorker' in navigator) {
