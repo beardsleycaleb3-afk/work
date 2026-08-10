@@ -883,8 +883,9 @@
     }
     .modal-actions {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       justify-content: flex-end;
+      flex-wrap: wrap;
     }
     .modal-btn {
       background: var(--accent-color);
@@ -1056,6 +1057,461 @@
       color: #FF0055;
       border: 1px solid #FF0055;
     }
+
+    /* TESTING PORTALS & MASSIVE TELEMETRY LOGS STYLES */
+    .testing-portal-container {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+    .testing-portal-container.active {
+      display: flex;
+    }
+    .portal-banner {
+      background: linear-gradient(135deg, rgba(255, 0, 127, 0.15), rgba(0, 240, 255, 0.15));
+      border: 1px solid var(--accent-color);
+      box-shadow: 0 0 16px var(--accent-glow);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .portal-banner-title {
+      font-size: 1.05rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      letter-spacing: 0.5px;
+    }
+    .portal-banner-sub {
+      font-size: 0.75rem;
+      color: var(--muted-text);
+      margin-top: 4px;
+    }
+    .portal-preset-picker {
+      background: rgba(0, 0, 0, 0.5);
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 0.75rem;
+      font-weight: bold;
+      cursor: pointer;
+      outline: none;
+      min-width: 260px;
+    }
+    .portal-preset-picker option {
+      background: #0f172a;
+      color: #fff;
+    }
+    .portal-spec-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+    }
+    @media (max-width: 600px) {
+      .portal-spec-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+    .portal-spec-box {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+    .portal-spec-label {
+      font-size: 0.6rem;
+      color: var(--muted-text);
+      font-family: monospace;
+    }
+    .portal-spec-val {
+      font-size: 0.78rem;
+      font-weight: bold;
+      color: var(--badge-bg);
+      font-family: monospace;
+      margin-top: 2px;
+    }
+
+    /* MASSIVE TELEMETRY LOG CONSOLE */
+    .telemetry-card {
+      background: rgba(15, 23, 42, 0.7);
+      border: 1px solid var(--btn-border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .telemetry-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--btn-border);
+    }
+    .telemetry-title {
+      font-size: 0.85rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .telemetry-toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+    .telemetry-btn {
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--btn-border);
+      color: var(--text-color);
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.65rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .telemetry-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--accent-color);
+      color: var(--accent-color);
+    }
+    .telemetry-btn.primary {
+      background: var(--accent-color);
+      color: var(--card-bg);
+      border-color: var(--accent-color);
+    }
+    .telemetry-filter-pill {
+      background: rgba(0, 0, 0, 0.3);
+      border: 1px solid var(--btn-border);
+      color: var(--muted-text);
+      padding: 3px 8px;
+      border-radius: 12px;
+      font-size: 0.65rem;
+      font-family: monospace;
+      cursor: pointer;
+    }
+    .telemetry-filter-pill.active {
+      color: var(--badge-bg);
+      border-color: var(--badge-bg);
+      background: rgba(57, 255, 20, 0.15);
+    }
+
+    .telemetry-log-console {
+      height: 260px;
+      overflow-y: auto;
+      background: #050811;
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 10px;
+      font-family: monospace;
+      font-size: 0.68rem;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: inset 0 0 10px rgba(0, 0, 0, 0.8);
+    }
+    .telemetry-entry {
+      line-height: 1.4;
+      word-break: break-all;
+      animation: fadeIn 0.15s ease;
+      display: flex;
+      gap: 8px;
+    }
+    .tel-time { color: var(--muted-text); flex-shrink: 0; }
+    .tel-thread { color: #888; flex-shrink: 0; }
+    .tel-cat { font-weight: bold; flex-shrink: 0; width: 65px; }
+    .tel-cat.SYS { color: var(--accent-color); }
+    .tel-cat.PHYS { color: #FF9900; }
+    .tel-cat.GPU { color: #FF007F; }
+    .tel-cat.DB { color: #39FF14; }
+    .tel-cat.AI { color: #00F0FF; }
+    .tel-cat.AUDIO { color: #E0E0E0; }
+    .tel-msg { color: var(--text-color); }
+
+    /* VERIFIED LOADING BUFFER SECTION STYLES */
+    .loading-buffer-card {
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px solid var(--badge-bg);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 15px rgba(57, 255, 20, 0.15);
+      animation: fadeIn 0.3s ease;
+    }
+    .buffer-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed var(--btn-border);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .buffer-title {
+      font-size: 0.8rem;
+      font-weight: bold;
+      color: var(--badge-bg);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.5px;
+    }
+    .buffer-status-tag {
+      font-size: 0.65rem;
+      font-weight: bold;
+      color: var(--badge-text);
+      background: var(--badge-bg);
+      padding: 2px 8px;
+      border-radius: 12px;
+      box-shadow: 0 0 8px var(--badge-glow-rgba);
+    }
+    .buffer-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 14px;
+      align-items: center;
+    }
+    @media (max-width: 580px) {
+      .buffer-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .buffer-gauge-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--btn-border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .buffer-gauge-svg {
+      width: 90px;
+      height: 90px;
+    }
+    .buffer-gauge-text {
+      font-size: 0.68rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      margin-top: 6px;
+      font-family: monospace;
+    }
+    .buffer-details-col {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .buffer-stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+    @media (max-width: 480px) {
+      .buffer-stats-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+    .buffer-stat-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      padding: 6px 8px;
+      text-align: center;
+    }
+    .buffer-stat-label {
+      font-size: 0.6rem;
+      color: var(--muted-text);
+      font-family: monospace;
+    }
+    .buffer-stat-val {
+      font-size: 0.72rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      font-family: monospace;
+    }
+    .buffer-chunk-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 120px;
+      overflow-y: auto;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--btn-border);
+      border-radius: 6px;
+      padding: 6px;
+    }
+    .buffer-chunk-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      font-family: monospace;
+      padding: 3px 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border-radius: 4px;
+      border-left: 2px solid var(--badge-bg);
+    }
+    .buffer-chunk-name {
+      color: var(--text-color);
+      font-weight: bold;
+    }
+    .buffer-chunk-status {
+      color: var(--badge-bg);
+      font-weight: bold;
+    }
+    .buffer-controls-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 4px;
+    }
+    .buffer-btn {
+      flex: 1;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--btn-border);
+      color: var(--text-color);
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.65rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+    .buffer-btn:hover {
+      background: rgba(255, 255, 255, 0.1);
+      border-color: var(--badge-bg);
+      color: var(--badge-bg);
+    }
+    .buffer-btn.primary {
+      background: rgba(57, 255, 20, 0.15);
+      border-color: var(--badge-bg);
+      color: var(--badge-bg);
+    }
+    .buffer-btn.primary:hover {
+      background: var(--badge-bg);
+      color: var(--badge-text);
+      box-shadow: 0 0 10px var(--badge-glow-rgba);
+    }
+
+    /* DETAILED HOW-TO GUIDE SECTION STYLES */
+    .guide-container {
+      display: none;
+      flex-direction: column;
+      gap: 14px;
+      text-align: left;
+    }
+    .guide-container.active {
+      display: flex;
+    }
+    .guide-hero-banner {
+      background: linear-gradient(135deg, rgba(0, 240, 255, 0.12), rgba(255, 0, 127, 0.12));
+      border: 1px solid var(--accent-color);
+      box-shadow: 0 0 15px var(--accent-glow);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .guide-hero-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      color: var(--accent-color);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guide-hero-desc {
+      font-size: 0.78rem;
+      color: var(--text-color);
+      line-height: 1.4;
+    }
+    .guide-step-card {
+      background: rgba(15, 23, 42, 0.5);
+      border: 1px solid var(--btn-border);
+      border-radius: 10px;
+      padding: 14px;
+      transition: all 0.2s ease;
+    }
+    .guide-step-card:hover {
+      border-color: var(--accent-color);
+      background: rgba(15, 23, 42, 0.75);
+    }
+    .guide-step-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    .guide-step-badge {
+      background: var(--accent-color);
+      color: var(--card-bg);
+      font-weight: bold;
+      font-size: 0.7rem;
+      font-family: monospace;
+      padding: 4px 10px;
+      border-radius: 14px;
+      box-shadow: 0 0 8px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .guide-step-title {
+      font-size: 0.88rem;
+      font-weight: bold;
+      color: var(--text-color);
+    }
+    .guide-step-content {
+      font-size: 0.75rem;
+      color: var(--muted-text);
+      line-height: 1.45;
+      margin-bottom: 10px;
+    }
+    .guide-tip-box {
+      background: rgba(0, 0, 0, 0.35);
+      border-left: 3px solid var(--badge-bg);
+      padding: 6px 10px;
+      font-size: 0.7rem;
+      color: var(--badge-bg);
+      font-family: monospace;
+      border-radius: 0 6px 6px 0;
+      margin-bottom: 10px;
+    }
+    .guide-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid var(--accent-color);
+      color: var(--accent-color);
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-family: monospace;
+      font-size: 0.72rem;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .guide-action-btn:hover {
+      background: var(--accent-color);
+      color: var(--card-bg);
+      box-shadow: 0 0 10px var(--accent-glow);
+    }
   </style>
 </head>
 <body>
@@ -1079,6 +1535,12 @@
       </button>
       <button class="mode-tab-btn" id="tabPipelineBtn" onclick="switchAppMode('pipeline')">
         ⚡ PIPELINE & DUAL ASSISTANTS
+      </button>
+      <button class="mode-tab-btn" id="tabPortalsBtn" onclick="switchAppMode('portals')">
+        🧪 TESTING PORTALS & TELEMETRY
+      </button>
+      <button class="mode-tab-btn" id="tabGuideBtn" onclick="switchAppMode('guide')">
+        📖 HOW-TO GUIDE
       </button>
     </div>
 
@@ -1188,6 +1650,59 @@
         </div>
       </div>
 
+      <!-- VERIFIED LOADING BUFFER & TELEMETRY SECTION -->
+      <div class="loading-buffer-card" id="verifiedLoadingBuffer">
+        <div class="buffer-header">
+          <span class="buffer-title">
+            <span style="font-size: 1rem;">⚡</span> VERIFIED LOADING BUFFER & MEMORY MATRIX
+          </span>
+          <span class="buffer-status-tag" id="bufferStatusTag">ALLOCATION: VERIFIED ✓</span>
+        </div>
+
+        <div class="buffer-grid">
+          <!-- Circular Gauge SVG -->
+          <div class="buffer-gauge-wrapper">
+            <svg class="buffer-gauge-svg" viewBox="0 0 100 100">
+              <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(255,255,255,0.08)" stroke-width="8" />
+              <circle id="bufferCircleProgress" cx="50" cy="50" r="40" fill="none" stroke="var(--badge-bg)" stroke-width="8"
+                      stroke-dasharray="251.2" stroke-dashoffset="3.5" stroke-linecap="round"
+                      style="transform: rotate(-90deg); transform-origin: 50% 50%; transition: stroke-dashoffset 0.8s ease;" />
+              <text x="50" y="47" text-anchor="middle" fill="var(--badge-bg)" font-weight="bold" font-size="14" font-family="monospace" id="bufferPercentageText">98.6%</text>
+              <text x="50" y="62" text-anchor="middle" fill="var(--muted-text)" font-size="8" font-family="monospace">ALLOCATED</text>
+            </svg>
+            <div class="buffer-gauge-text" id="bufferHealthText">HEALTH: EXCELLENT</div>
+          </div>
+
+          <!-- Buffer Details & Chunk Allocation Matrix -->
+          <div class="buffer-details-col">
+            <div class="buffer-stats-grid">
+              <div class="buffer-stat-box">
+                <div class="buffer-stat-label">BUFFER POOL</div>
+                <div class="buffer-stat-val" id="bufPoolVal">64.0 MB</div>
+              </div>
+              <div class="buffer-stat-box">
+                <div class="buffer-stat-label">STREAM RATE</div>
+                <div class="buffer-stat-val" id="bufRateVal">48.2 MB/s</div>
+              </div>
+              <div class="buffer-stat-box">
+                <div class="buffer-stat-label">CHUNKS VERIFIED</div>
+                <div class="buffer-stat-val" id="bufChunksVal">128 / 128</div>
+              </div>
+            </div>
+
+            <div class="buffer-chunk-list" id="bufferChunkList">
+              <!-- Rendered via JS renderBufferChunks() -->
+            </div>
+
+            <div class="buffer-controls-row">
+              <button class="buffer-btn primary" onclick="flushAndReloadBuffer()">⚡ Flush & Reload</button>
+              <button class="buffer-btn" onclick="verifyChunkHashes()">🔍 Verify Hashes</button>
+              <button class="buffer-btn" onclick="simulateStreamBurst()">🚀 Stream Burst</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
       <!-- DUAL ASSISTANTS WORKBENCH -->
       <div class="pipeline-section-title">
         <span>🤖 DUAL ASSISTANT WORKBENCH</span>
@@ -1234,6 +1749,167 @@
         <div class="log-line beta">[BETA] Inspector AI: Monitoring schema transformation integrity.</div>
       </div>
     </div>
+
+    <!-- HOW-TO DETAILED GUIDE SECTION -->
+    <div class="guide-container" id="guideSection">
+      <div class="guide-hero-banner">
+        <div class="guide-hero-title">📖 ENGINE OS OPERATIONAL GUIDE & HOW-TO</div>
+        <div class="guide-hero-desc">
+          Welcome to the interactive operational guide for Engine OS & Resource Pipeline. Follow the step-by-step walkthroughs below to master asset management, cyberpunk theme previews, real-time pipeline streaming, and verified loading buffers.
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div class="guide-step-card">
+        <div class="guide-step-header">
+          <span class="guide-step-badge">STEP 1</span>
+          <span class="guide-step-title">Navigating & Filtering the OS Resource Browser</span>
+        </div>
+        <div class="guide-step-content">
+          The <strong>OS Resource Browser</strong> provides a high-performance grid or list view of game assets, shader pipelines, 3D meshes, and local database schemas. Use category pills or sort options (A-Z, Tag, Category) to filter items. Click the 📊 SVG Category Bar Chart to isolate specific asset types.
+        </div>
+        <div class="guide-tip-box">
+          💡 TIP: Click any bar in the SVG chart to quickly view that category's assets and update the distribution metrics in real time!
+        </div>
+        <button class="guide-action-btn" onclick="switchAppMode('resources')">📂 Open Resource Browser</button>
+      </div>
+
+      <!-- STEP 2 -->
+      <div class="guide-step-card">
+        <div class="guide-step-header">
+          <span class="guide-step-badge">STEP 2</span>
+          <span class="guide-step-title">Using Batch Selection Mode to Deploy & Export Assets</span>
+        </div>
+        <div class="guide-step-content">
+          Click the <strong>☑️ Batch Mode</strong> toggle button in the header toolbar to activate multi-select. Select multiple assets simultaneously to perform batch operations:
+          <ul style="margin-top: 6px; padding-left: 18px;">
+            <li><strong>⚡ Deploy Selected:</strong> Sends all selected items to the Jetpack Compose engine pipeline.</li>
+            <li><strong>📥 Export (.zip):</strong> Compresses all selected assets into a downloadable <code>.zip</code> package.</li>
+          </ul>
+        </div>
+        <div class="guide-tip-box">
+          💡 TIP: You can use "Select All" to pick every visible item in a category for bulk export in one click.
+        </div>
+        <button class="guide-action-btn" onclick="switchAppMode('resources'); toggleBatchMode();">☑️ Try Batch Selection Mode</button>
+      </div>
+
+      <!-- STEP 3 -->
+      <div class="guide-step-card">
+        <div class="guide-step-header">
+          <span class="guide-step-badge">STEP 3</span>
+          <span class="guide-step-title">Previewing & Locking Cyberpunk Themes</span>
+        </div>
+        <div class="guide-step-content">
+          Before applying a theme globally, click <strong>👁️ THEME PREVIEW</strong> to launch the live overlay. Compare themes like <em>Cyan Neon</em>, <em>Magenta Pulse</em>, <em>Acid Green</em>, and <em>Amber Overdrive</em> on a live sample card and SVG bar chart. Click "LOCK IN THEME" to commit or "CANCEL" to revert.
+        </div>
+        <div class="guide-tip-box">
+          💡 TIP: A floating banner remains visible at the bottom during theme preview so you can lock in or cancel anytime!
+        </div>
+        <button class="guide-action-btn" onclick="openThemePreviewModal()">👁️ Open Theme Preview Overlay</button>
+      </div>
+
+      <!-- STEP 4 -->
+      <div class="guide-step-card">
+        <div class="guide-step-header">
+          <span class="guide-step-badge">STEP 4</span>
+          <span class="guide-step-title">Configuring Linked Sources & Dual Assistant Agents</span>
+        </div>
+        <div class="guide-step-content">
+          In the <strong>Pipeline & Dual Assistants</strong> tab, link or unlink source nodes (Assets, Engine Kernel, 2D Art, Paint Engine, 3D Models, Room DB) to calculate latency and integrity metrics:
+          <ul style="margin-top: 6px; padding-left: 18px;">
+            <li><strong>Assistant Alpha (Architect AI):</strong> Optimizes input nodes and audits memory matrix.</li>
+            <li><strong>Assistant Beta (Inspector AI):</strong> Inspects asset integrity and verifies Room DB schema compliance.</li>
+          </ul>
+        </div>
+        <div class="guide-tip-box">
+          💡 TIP: Click "SIMULATE LINKED INPUT-TO-OUTPUT PIPELINE" to trigger full execution with live terminal log streaming!
+        </div>
+        <button class="guide-action-btn" onclick="switchAppMode('pipeline')">⚡ Open Pipeline Workbench</button>
+      </div>
+
+      <!-- STEP 5 -->
+      <div class="guide-step-card">
+        <div class="guide-step-header">
+          <span class="guide-step-badge">STEP 5</span>
+          <span class="guide-step-title">Monitoring the Verified Loading Buffer</span>
+        </div>
+        <div class="guide-step-content">
+          The <strong>Verified Loading Buffer</strong> monitors real-time memory chunk allocations and hash verification for streaming resources. Perform a buffer flush, verify SHA-256 chunk hashes, or trigger a stream burst to test maximum bandwidth throughput.
+        </div>
+        <div class="guide-tip-box">
+          💡 TIP: Check the circular progress gauge to ensure buffer health remains at 100% verified status!
+        </div>
+        <button class="guide-action-btn" onclick="switchAppMode('pipeline'); flushAndReloadBuffer();">⚡ Test Loading Buffer Flush</button>
+      </div>
+    </div>
+
+    <!-- TESTING PORTALS & MASSIVE TELEMETRY LOGS SECTION -->
+    <div class="testing-portal-container" id="portalsSection">
+      <div class="portal-banner">
+        <div>
+          <div class="portal-banner-title">🧪 TESTING PORTALS & TELEMETRY HUB</div>
+          <div class="portal-banner-sub">Preloaded testing environments with automated input scenarios & live high-frequency telemetry logging.</div>
+        </div>
+        <div>
+          <label style="font-size: 0.68rem; color: var(--text-color); font-weight: bold; margin-right: 6px; font-family: monospace;">TEST SCENARIO PRESET:</label>
+          <select class="portal-preset-picker" id="portalPresetSelect" onchange="handlePortalPresetChange(this.value)">
+            <option value="phys_engine">🎮 Example 1: Game Physics & Collision Engine</option>
+            <option value="vulkan_shader">🎨 Example 2: Vulkan 2D/3D Shader Stress Test</option>
+            <option value="room_db">🗄️ Example 3: Room SQLite Schema Migration Portal</option>
+            <option value="ai_quant">🤖 Example 4: Gemini/INT8 Quantized Neural Pipeline</option>
+            <option value="audio_dsp">🎵 Example 5: WebAudio Spatial DSP & Buffer Overrun</option>
+            <option value="cdn_multi">📦 Example 6: Multi-Region CDN & LZ4 Asset Batch</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- PORTAL SPECIFICATION MATRIX -->
+      <div class="portal-spec-grid" id="portalSpecGrid">
+        <div class="portal-spec-box">
+          <div class="portal-spec-label">ACTIVE THREADS</div>
+          <div class="portal-spec-val" id="specThreads">16 Worker Threads</div>
+        </div>
+        <div class="portal-spec-box">
+          <div class="portal-spec-label">FRAME / INFERENCE LATENCY</div>
+          <div class="portal-spec-val" id="specLatency">1.24 ms (805 FPS)</div>
+        </div>
+        <div class="portal-spec-box">
+          <div class="portal-spec-label">MEMORY ALLOCATION</div>
+          <div class="portal-spec-val" id="specMemory">128.4 MB / 1024 MB</div>
+        </div>
+        <div class="portal-spec-box">
+          <div class="portal-spec-label">PORTAL STATUS</div>
+          <div class="portal-spec-val" id="specStatus" style="color: var(--badge-bg)">READY • 0 ERRORS</div>
+        </div>
+      </div>
+
+      <!-- MASSIVE TELEMETRY LOG CONSOLE CARD -->
+      <div class="telemetry-card">
+        <div class="telemetry-header">
+          <div class="telemetry-title">
+            <span>📡 LIVE MASSIVE TELEMETRY LOG STREAM</span>
+            <span class="badge" style="margin: 0; font-size: 0.65rem;" id="telCountBadge">124 ENTRIES</span>
+          </div>
+          <div class="telemetry-toolbar">
+            <span class="telemetry-filter-pill active" onclick="filterTelemetryLogs('ALL', this)">ALL</span>
+            <span class="telemetry-filter-pill" onclick="filterTelemetryLogs('SYS', this)">SYS</span>
+            <span class="telemetry-filter-pill" onclick="filterTelemetryLogs('PHYS', this)">PHYS</span>
+            <span class="telemetry-filter-pill" onclick="filterTelemetryLogs('GPU', this)">GPU</span>
+            <span class="telemetry-filter-pill" onclick="filterTelemetryLogs('DB', this)">DB</span>
+            <span class="telemetry-filter-pill" onclick="filterTelemetryLogs('AI', this)">AI</span>
+            <span class="telemetry-filter-pill" onclick="filterTelemetryLogs('AUDIO', this)">AUDIO</span>
+
+            <button class="telemetry-btn primary" onclick="generateMassiveTelemetryBurst()">🚀 Burst Telemetry (+30 Logs)</button>
+            <button class="telemetry-btn" onclick="runPortalDiagnostics()">▶ Run Scenario</button>
+            <button class="telemetry-btn" onclick="clearTelemetryConsole()">🗑️ Clear</button>
+          </div>
+        </div>
+
+        <div class="telemetry-log-console" id="telemetryLogConsole">
+          <!-- Populated dynamically via JS -->
+        </div>
+      </div>
+    </div>
   </div>
 
   <!-- RESOURCE SPECIFICATION MODAL POP-UP -->
@@ -1259,9 +1935,11 @@
       </div>
 
       <div class="modal-actions">
+        <button class="modal-btn secondary" onclick="navigateModalAsset(-1)" title="Previous Asset (Left Arrow)">◀ PREV</button>
+        <button class="modal-btn secondary" onclick="navigateModalAsset(1)" title="Next Asset (Right Arrow)">NEXT ▶</button>
         <button class="modal-btn secondary" onclick="closeResourceModal()">DISMISS</button>
-        <button class="modal-btn secondary" onclick="downloadResourceAsset()">💾 DOWNLOAD ASSETS</button>
-        <button class="modal-btn" onclick="deployResourceAsset()">DEPLOY ASSET</button>
+        <button class="modal-btn secondary" onclick="downloadResourceAsset()">💾 DOWNLOAD</button>
+        <button class="modal-btn" onclick="deployResourceAsset()">DEPLOY</button>
       </div>
     </div>
   </div>
@@ -1634,6 +2312,38 @@
       renderResourceDisplay();
     }
 
+    function navigateModalAsset(direction) {
+      let list = getVisibleAssets();
+      if (!list || list.length === 0) {
+        list = [];
+        Object.entries(OS_RESOURCES).forEach(([catName, arr]) => {
+          arr.forEach(item => list.push({ ...item, category: catName }));
+        });
+      }
+      if (list.length === 0) return;
+
+      let currentIndex = list.findIndex(a => a.name === (activeAsset ? activeAsset.name : ''));
+      if (currentIndex === -1) currentIndex = 0;
+
+      let newIndex = (currentIndex + direction + list.length) % list.length;
+      let nextAsset = list[newIndex];
+
+      selectAsset(nextAsset.name, true);
+    }
+
+    window.addEventListener('keydown', (e) => {
+      const modal = document.getElementById('resourceModal');
+      if (modal && modal.classList.contains('active')) {
+        if (e.key === 'ArrowLeft') {
+          navigateModalAsset(-1);
+        } else if (e.key === 'ArrowRight') {
+          navigateModalAsset(1);
+        } else if (e.key === 'Escape') {
+          closeResourceModal();
+        }
+      }
+    });
+
     function openResourceModal() {
       document.getElementById('resourceModal').classList.add('active');
     }
@@ -1784,6 +2494,8 @@
     window.addEventListener('DOMContentLoaded', () => {
       initResourceBrowser();
       initPipelineSources();
+      renderBufferChunks();
+      initTelemetryPortal();
     });
 
     // Pipeline & Dual Assistant Simulator Logic
@@ -1802,33 +2514,328 @@
       currentAppMode = mode;
       const resTab = document.getElementById('tabResourceBtn');
       const pipeTab = document.getElementById('tabPipelineBtn');
+      const portalsTab = document.getElementById('tabPortalsBtn');
+      const guideTab = document.getElementById('tabGuideBtn');
+
       const resSection = document.getElementById('resourceBrowserSection');
       const pipeSection = document.getElementById('pipelineSimulatorSection');
+      const portalsSection = document.getElementById('portalsSection');
+      const guideSection = document.getElementById('guideSection');
 
-      // Reset previous animation classes
-      resSection.classList.remove('slide-in-left', 'slide-in-right');
-      pipeSection.classList.remove('slide-in-left', 'slide-in-right');
+      // Reset tabs
+      [resTab, pipeTab, portalsTab, guideTab].forEach(t => t && t.classList.remove('active'));
+      // Hide sections
+      [resSection, pipeSection, portalsSection, guideSection].forEach(s => {
+        if (s) {
+          s.style.display = 'none';
+          s.classList.remove('active', 'slide-in-left', 'slide-in-right');
+        }
+      });
 
       if (mode === 'resources') {
-        resTab.classList.add('active');
-        pipeTab.classList.remove('active');
-        pipeSection.style.display = 'none';
-        pipeSection.classList.remove('active');
-
-        resSection.style.display = 'block';
-        void resSection.offsetWidth; // Force reflow for keyframe animation restart
-        resSection.classList.add('slide-in-left');
-      } else {
-        pipeTab.classList.add('active');
-        resTab.classList.remove('active');
-        resSection.style.display = 'none';
-
-        pipeSection.style.display = 'block';
-        pipeSection.classList.add('active');
-        void pipeSection.offsetWidth; // Force reflow for keyframe animation restart
-        pipeSection.classList.add('slide-in-right');
-        initPipelineSources();
+        if (resTab) resTab.classList.add('active');
+        if (resSection) {
+          resSection.style.display = 'block';
+          void resSection.offsetWidth;
+          resSection.classList.add('slide-in-left');
+        }
+      } else if (mode === 'pipeline') {
+        if (pipeTab) pipeTab.classList.add('active');
+        if (pipeSection) {
+          pipeSection.style.display = 'block';
+          pipeSection.classList.add('active');
+          void pipeSection.offsetWidth;
+          pipeSection.classList.add('slide-in-right');
+          initPipelineSources();
+          renderBufferChunks();
+        }
+      } else if (mode === 'portals') {
+        if (portalsTab) portalsTab.classList.add('active');
+        if (portalsSection) {
+          portalsSection.style.display = 'flex';
+          portalsSection.classList.add('active');
+          void portalsSection.offsetWidth;
+          portalsSection.classList.add('slide-in-left');
+          renderTelemetryLogs();
+        }
+      } else if (mode === 'guide') {
+        if (guideTab) guideTab.classList.add('active');
+        if (guideSection) {
+          guideSection.style.display = 'flex';
+          guideSection.classList.add('active');
+          void guideSection.offsetWidth;
+          guideSection.classList.add('slide-in-left');
+        }
       }
+    }
+
+    // TESTING PORTALS & MASSIVE TELEMETRY LOGS LOGIC
+    const PORTAL_PRESETS = {
+      phys_engine: {
+        threads: '32 Physics Threads',
+        latency: '0.84 ms (1190 FPS)',
+        memory: '256.0 MB / 1024 MB',
+        status: 'PHYSICS VERIFIED ✓',
+        logs: [
+          { cat: 'PHYS', thread: 'phys-w01', msg: 'Rigid body velocity solver initialized with 4096 collision pairs.' },
+          { cat: 'PHYS', thread: 'phys-w02', msg: 'Sub-stepping constraint iterations scaled to 16x per frame.' },
+          { cat: 'SYS', thread: 'main-01', msg: 'DMA buffer bound to Vulkan vertex attributes for particle emitter.' },
+          { cat: 'PHYS', thread: 'phys-w08', msg: 'Zero penetrations detected in continuous collision detection (CCD) matrix.' }
+        ]
+      },
+      vulkan_shader: {
+        threads: '128 Compute Pipelines',
+        latency: '1.12 ms (892 FPS)',
+        memory: '512.4 MB / 2048 MB',
+        status: 'SHADERS COMPILED ✓',
+        logs: [
+          { cat: 'GPU', thread: 'vk-pipe-01', msg: 'Raymarching SPIR-V compute pipeline compiled in 4.2ms.' },
+          { cat: 'GPU', thread: 'vk-pipe-04', msg: 'HDR Bloom bloom pass buffer bound to dynamic descriptor set 0.' },
+          { cat: 'GPU', thread: 'vk-pipe-08', msg: 'Descriptor pool allocation refreshed: 256 samplers, 1024 UBOs.' },
+          { cat: 'SYS', thread: 'vk-dma', msg: 'Vulkan Memory Allocator (VMA) heap 0 fragmentation ratio: 0.02%.' }
+        ]
+      },
+      room_db: {
+        threads: '8 DB Pool Concurrency',
+        latency: '0.45 ms (2220 ops/s)',
+        memory: '64.2 MB / 512 MB',
+        status: 'ROOM MIGRATION VALID ✓',
+        logs: [
+          { cat: 'DB', thread: 'room-pool-1', msg: 'SQLite WAL mode enabled with synchronous = NORMAL.' },
+          { cat: 'DB', thread: 'room-mig-v3', msg: 'Executing schema migration v3 -> v4: Adding index idx_assets_tag.' },
+          { cat: 'DB', thread: 'room-pool-2', msg: 'Foreign key integrity check passed for 1,420 relational entities.' },
+          { cat: 'SYS', thread: 'main-vm', msg: 'Jetpack Room StateFlow subscriber updated across Compose UI.' }
+        ]
+      },
+      ai_quant: {
+        threads: '16 Tensor Cores',
+        latency: '2.40 ms (416 Inf/s)',
+        memory: '384.8 MB / 1024 MB',
+        status: 'INT8 QUANTIZED ✓',
+        logs: [
+          { cat: 'AI', thread: 'tensor-core-0', msg: 'Quantized INT8 gemm kernel loaded with AVX-512 VNNI intrinsic acceleration.' },
+          { cat: 'AI', thread: 'gemini-rt', msg: 'Prompt token embeddings cached in high-speed ring buffer.' },
+          { cat: 'AI', thread: 'tensor-core-4', msg: 'Temperature = 0.7, top_p = 0.9 context window verified.' },
+          { cat: 'SYS', thread: 'ai-sync', msg: 'Async stream callback attached to Assistant Alpha & Beta telemetry.' }
+        ]
+      },
+      audio_dsp: {
+        threads: '8 Audio Threads',
+        latency: '0.22 ms (48.0 kHz)',
+        memory: '32.0 MB / 256 MB',
+        status: 'DSP BUFFER ZERO LATENCY ✓',
+        logs: [
+          { cat: 'AUDIO', thread: 'audio-render', msg: 'WebAudio AudioContext running at 48,000 Hz, sample rate 128 frames.' },
+          { cat: 'AUDIO', thread: 'hrtf-panning', msg: 'Binaural spatial HRTF panner assigned to 3D game listener.' },
+          { cat: 'AUDIO', thread: 'dsp-synth', msg: 'Cyberpunk sine-wave oscillator synthesized without buffer underruns.' },
+          { cat: 'SYS', thread: 'audio-dma', msg: 'Low-latency OpenSL ES / AAudio stream handle validated.' }
+        ]
+      },
+      cdn_multi: {
+        threads: '64 CDN Sync Edge',
+        latency: '12.4 ms (Multi-Region)',
+        memory: '192.0 MB / 1024 MB',
+        status: 'LZ4 COMPRESSED ✓',
+        logs: [
+          { cat: 'SYS', thread: 'cdn-us-west', msg: 'Fetching delta LZ4 compressed chunk catalog from edge server.' },
+          { cat: 'SYS', thread: 'lz4-decompress', msg: 'Decompressed 12.4MB asset stream in 1.8ms (ratio 3.4:1).' },
+          { cat: 'SYS', thread: 'sha256-verify', msg: 'SHA-256 signature verified against global manifest hash.' },
+          { cat: 'SYS', thread: 'pwa-cache', msg: 'ServiceWorker offline cache updated with new binary asset hashes.' }
+        ]
+      }
+    };
+
+    let massiveTelemetryLogs = [];
+    let currentTelemetryFilter = 'ALL';
+
+    function initTelemetryPortal() {
+      // Pre-fill initial telemetry logs
+      massiveTelemetryLogs = [
+        { cat: 'SYS', thread: 'sys-boot', msg: 'Engine OS Kernel initialized. Room DB v4 state ready.', time: '17:25:01.002' },
+        { cat: 'PHYS', thread: 'phys-init', msg: 'Vulkan 2D continuous collision solver warm-started.', time: '17:25:01.045' },
+        { cat: 'GPU', thread: 'gpu-alloc', msg: 'Vulkan swapchain initialized: 60 FPS target render target.', time: '17:25:01.112' },
+        { cat: 'DB', thread: 'room-init', msg: 'Room Database SQLite instance connected successfully.', time: '17:25:01.189' },
+        { cat: 'AI', thread: 'ai-arch', msg: 'Dual Assistant Architect AI & Inspector AI agents ready.', time: '17:25:01.250' },
+        { cat: 'AUDIO', thread: 'dsp-ready', msg: '48kHz audio DSP spatializer initialized with 0.2ms latency.', time: '17:25:01.310' }
+      ];
+
+      // Auto-generate extra initial telemetry entries for a "massive" starting state
+      for (let i = 0; i < 40; i++) {
+        const categories = ['SYS', 'PHYS', 'GPU', 'DB', 'AI', 'AUDIO'];
+        const cat = categories[i % categories.length];
+        const threads = ['w-01', 'w-02', 'dma-0', 'worker-4', 'main-rt', 'async-tx'];
+        const thread = threads[i % threads.length];
+        const msgs = [
+          'Packet stream packet sequence checksum verified.',
+          'Memory page allocated with zero-fill alignment.',
+          'StateFlow state change broadcast to Jetpack Compose UI.',
+          'Ring buffer capacity verified at 98.6% efficiency.',
+          'Garbage collector sweep avoided: 0 pauses.',
+          'Texture map mipmap level 0 bind group updated.'
+        ];
+        const timeStr = `17:25:${(20 + Math.floor(i / 2)).toString().padStart(2, '0')}.${(100 + i * 15).toString().padStart(3, '0')}`;
+        massiveTelemetryLogs.push({ cat, thread, msg: `${msgs[i % msgs.length]} (Seq #${i + 1})`, time: timeStr });
+      }
+
+      handlePortalPresetChange('phys_engine');
+    }
+
+    function handlePortalPresetChange(presetKey) {
+      const preset = PORTAL_PRESETS[presetKey];
+      if (!preset) return;
+
+      const elThreads = document.getElementById('specThreads');
+      const elLatency = document.getElementById('specLatency');
+      const elMemory = document.getElementById('specMemory');
+      const elStatus = document.getElementById('specStatus');
+
+      if (elThreads) elThreads.textContent = preset.threads;
+      if (elLatency) elLatency.textContent = preset.latency;
+      if (elMemory) elMemory.textContent = preset.memory;
+      if (elStatus) elStatus.textContent = preset.status;
+
+      // Add preset logs to massive telemetry
+      const now = new Date();
+      preset.logs.forEach(l => {
+        const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${now.getMilliseconds().toString().padStart(3, '0')}`;
+        massiveTelemetryLogs.unshift({ cat: l.cat, thread: l.thread, msg: `[SCENARIO: ${presetKey.toUpperCase()}] ${l.msg}`, time: timeStr });
+      });
+
+      renderTelemetryLogs();
+    }
+
+    function generateMassiveTelemetryBurst() {
+      const categories = ['SYS', 'PHYS', 'GPU', 'DB', 'AI', 'AUDIO'];
+      const threads = ['burst-01', 'burst-02', 'dma-burst', 'core-tx', 'sync-proc'];
+      const msgs = [
+        'High-frequency DMA telemetry burst registered.',
+        'Frame timing jitter: <0.02ms across 1000 frames.',
+        'Vulkan pipeline barrier cleared with zero pipeline stall.',
+        'SQLite prepared statement cached in L1 query memory.',
+        'Neural weights INT8 vector product computed in parallel.',
+        'Spatial audio HRTF convolution filter window applied.'
+      ];
+
+      for (let i = 0; i < 30; i++) {
+        const now = new Date();
+        const timeStr = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}.${(now.getMilliseconds() + i * 2).toString().padStart(3, '0')}`;
+        const cat = categories[Math.floor(Math.random() * categories.length)];
+        const thread = threads[Math.floor(Math.random() * threads.length)];
+        const msg = `${msgs[Math.floor(Math.random() * msgs.length)]} [Burst-ID: 0x${Math.floor(Math.random() * 0xFFFF).toString(16).toUpperCase()}]`;
+
+        massiveTelemetryLogs.unshift({ cat, thread, msg, time: timeStr });
+      }
+
+      renderTelemetryLogs();
+    }
+
+    function runPortalDiagnostics() {
+      const presetSelect = document.getElementById('portalPresetSelect');
+      const presetKey = presetSelect ? presetSelect.value : 'phys_engine';
+      
+      generateMassiveTelemetryBurst();
+      alert(`🧪 PORTAL DIAGNOSTICS COMPLETE for preset '${presetKey.toUpperCase()}'. 30 high-frequency telemetry entries injected.`);
+    }
+
+    function filterTelemetryLogs(cat, el) {
+      currentTelemetryFilter = cat;
+      const pills = document.querySelectorAll('.telemetry-filter-pill');
+      pills.forEach(p => p.classList.remove('active'));
+      if (el) el.classList.add('active');
+
+      renderTelemetryLogs();
+    }
+
+    function clearTelemetryConsole() {
+      massiveTelemetryLogs = [];
+      renderTelemetryLogs();
+    }
+
+    function renderTelemetryLogs() {
+      const consoleEl = document.getElementById('telemetryLogConsole');
+      const badgeEl = document.getElementById('telCountBadge');
+      if (!consoleEl) return;
+
+      const filtered = currentTelemetryFilter === 'ALL'
+        ? massiveTelemetryLogs
+        : massiveTelemetryLogs.filter(l => l.cat === currentTelemetryFilter);
+
+      if (badgeEl) badgeEl.textContent = `${filtered.length} ENTRIES`;
+
+      if (filtered.length === 0) {
+        consoleEl.innerHTML = `<div style="color:var(--muted-text); text-align:center; padding: 20px;">No telemetry logs match filter '${currentTelemetryFilter}'.</div>`;
+        return;
+      }
+
+      consoleEl.innerHTML = filtered.map(l => `
+        <div class="telemetry-entry">
+          <span class="tel-time">[${l.time}]</span>
+          <span class="tel-cat ${l.cat}">${l.cat}</span>
+          <span class="tel-thread">&lt;${l.thread}&gt;</span>
+          <span class="tel-msg">${l.msg}</span>
+        </div>
+      `).join('');
+    }
+
+    // VERIFIED LOADING BUFFER & TELEMETRY LOGIC
+    const BUFFER_CHUNKS = [
+      { id: 'CHUNK_0x89A', src: 'Engine Kernel', size: '16.0 MB', status: 'VERIFIED ✓', hash: 'e3b0c44298fc1c14' },
+      { id: 'CHUNK_0x42B', src: '2D/3D Sprites', size: '24.0 MB', status: 'VERIFIED ✓', hash: '8f434346648f6b96' },
+      { id: 'CHUNK_0x11C', src: 'Room Local DB', size: '12.0 MB', status: 'VERIFIED ✓', hash: 'd41d8cd98f00b204' },
+      { id: 'CHUNK_0x77F', src: '3D GLTF Mesh', size: '12.0 MB', status: 'VERIFIED ✓', hash: '52a7927010471f46' }
+    ];
+
+    function renderBufferChunks() {
+      const container = document.getElementById('bufferChunkList');
+      if (!container) return;
+      container.innerHTML = BUFFER_CHUNKS.map(chk => `
+        <div class="buffer-chunk-item">
+          <span class="buffer-chunk-name">${chk.id} [${chk.src}]</span>
+          <span>${chk.size} • <span style="color:var(--muted-text)">${chk.hash}</span></span>
+          <span class="buffer-chunk-status">${chk.status}</span>
+        </div>
+      `).join('');
+    }
+
+    function flushAndReloadBuffer() {
+      const progressCircle = document.getElementById('bufferCircleProgress');
+      const percText = document.getElementById('bufferPercentageText');
+      const healthText = document.getElementById('bufferHealthText');
+      const statusTag = document.getElementById('bufferStatusTag');
+
+      if (progressCircle) progressCircle.style.strokeDashoffset = "251.2"; // 0%
+      if (percText) percText.textContent = "0.0%";
+      if (healthText) healthText.textContent = "FLUSHING...";
+      if (statusTag) statusTag.textContent = "FLUSHING BUFFER...";
+
+      addLogLine('system', '⚡ [BUFFER FLUSH] Wiping memory matrix cache & re-allocating ring buffer...');
+
+      setTimeout(() => {
+        if (progressCircle) progressCircle.style.strokeDashoffset = "3.5"; // 98.6%
+        if (percText) percText.textContent = "98.6%";
+        if (healthText) healthText.textContent = "HEALTH: EXCELLENT";
+        if (statusTag) statusTag.textContent = "ALLOCATION: VERIFIED ✓";
+        renderBufferChunks();
+        addLogLine('system', '✅ [BUFFER RELOAD] Ring buffer re-allocated: 64MB capacity • 128 chunks verified.');
+      }, 700);
+    }
+
+    function verifyChunkHashes() {
+      addLogLine('beta', '🔍 [INSPECTOR AI] Computing SHA-256 integrity hashes across all 128 memory chunks...');
+      setTimeout(() => {
+        addLogLine('beta', '✅ [INSPECTOR AI] Verification complete: All 128 chunks matched signature. 0 errors.');
+        alert('✅ VERIFICATION PASSED: All 128 memory buffer chunks passed SHA-256 hash checks with 100% integrity.');
+      }, 500);
+    }
+
+    function simulateStreamBurst() {
+      const rateVal = document.getElementById('bufRateVal');
+      if (rateVal) rateVal.textContent = "128.4 MB/s";
+      addLogLine('system', '🚀 [STREAM BURST] High-speed DMA burst activated: 128.4 MB/s bandwidth throughput.');
+      setTimeout(() => {
+        if (rateVal) rateVal.textContent = "48.2 MB/s";
+        addLogLine('system', 'ℹ️ [STREAM BURST] DMA burst complete. Bandwidth normalized to 48.2 MB/s.');
+      }, 2000);
     }
 
     function initPipelineSources() {
