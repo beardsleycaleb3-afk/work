@@ -713,9 +713,44 @@
       border-color: var(--badge-bg);
       background: rgba(57, 255, 20, 0.12);
     }
-    .resource-icon {
-      font-size: 1.5rem;
+    .resource-thumb-box {
+      width: 100%;
+      height: 48px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 6px;
       margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .resource-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .resource-thumb-icon-overlay {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 0.65rem;
+      background: rgba(0, 0, 0, 0.7);
+      padding: 1px 3px;
+      border-radius: 3px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      line-height: 1;
+    }
+    .resource-card:hover .resource-thumb-box {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .resource-card.selected .resource-thumb-box {
+      border-color: var(--badge-bg);
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
     }
     .resource-name {
       font-size: 0.7rem;
@@ -757,12 +792,45 @@
       border-color: var(--badge-bg);
       background: rgba(57, 255, 20, 0.12);
     }
-    .resource-list-icon {
-      font-size: 1.6rem;
-      background: rgba(0,0,0,0.3);
-      padding: 6px;
+    .resource-list-thumb-box {
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 6px;
-      border: 1px solid rgba(255,255,255,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: all 0.2s ease;
+    }
+    .resource-list-thumb-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .resource-list-icon-badge {
+      position: absolute;
+      bottom: 1px;
+      right: 1px;
+      font-size: 0.6rem;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 1px 3px;
+      border-radius: 3px;
+      line-height: 1;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+    }
+    .resource-list-item:hover .resource-list-thumb-box {
+      border-color: var(--accent-color);
+      box-shadow: 0 0 8px var(--accent-glow);
+    }
+    .resource-list-item.selected .resource-list-thumb-box {
+      border-color: var(--badge-bg);
+      box-shadow: 0 0 10px rgba(57, 255, 20, 0.35);
     }
     .resource-list-info {
       flex: 1;
@@ -869,6 +937,72 @@
       align-items: center;
       gap: 12px;
       margin-bottom: 14px;
+    }
+    .modal-thumb-box {
+      width: 58px;
+      height: 58px;
+      min-width: 58px;
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--accent-color);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 0 12px var(--accent-glow);
+    }
+    .modal-asset-img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .modal-icon-badge {
+      position: absolute;
+      bottom: 2px;
+      right: 2px;
+      font-size: 0.8rem;
+      background: rgba(0, 0, 0, 0.75);
+      padding: 1px 4px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      line-height: 1;
+    }
+    .modal-visual-preview {
+      background: rgba(0, 0, 0, 0.45);
+      border: 1px solid var(--btn-border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      margin-bottom: 12px;
+    }
+    .modal-visual-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.65rem;
+      font-family: monospace;
+      color: var(--accent-color);
+      font-weight: bold;
+      margin-bottom: 6px;
+    }
+    .modal-visual-frame {
+      width: 100%;
+      height: 72px;
+      background: rgba(0, 0, 0, 0.6);
+      border: 1px solid rgba(0, 240, 255, 0.2);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .modal-visual-img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 0 8px var(--accent-glow));
     }
     .modal-icon {
       font-size: 2.2rem;
@@ -1953,7 +2087,10 @@
       <button class="modal-close-btn" onclick="closeResourceModal()">CLOSE ✕</button>
       
       <div class="modal-header-row">
-        <div class="modal-icon" id="modalIcon">🎨</div>
+        <div class="modal-thumb-box">
+          <img id="modalAssetImage" class="modal-asset-img" src="" alt="Thumbnail" />
+          <div class="modal-icon-badge" id="modalIcon">🎨</div>
+        </div>
         <div class="modal-title-box">
           <h2 id="modalAssetName">OpenGameArt</h2>
           <div class="category-tag" id="modalCategoryTag">ASSETS PIPELINE • TAG: [OG]</div>
@@ -1963,6 +2100,16 @@
       <div class="modal-spec-badge">
         <span>SPECIFICATIONS</span>
         <strong id="modalSpecValue">16x16 PNG Tiles</strong>
+      </div>
+
+      <div class="modal-visual-preview">
+        <div class="modal-visual-header">
+          <span>VISUAL IDENTIFICATION THUMBNAIL</span>
+          <span class="badge" style="margin: 0; font-size: 0.62rem; padding: 2px 6px;">LIVE RENDER</span>
+        </div>
+        <div class="modal-visual-frame">
+          <img id="modalAssetPreviewLarge" class="modal-visual-img" src="" alt="Visual Identification Thumbnail" />
+        </div>
       </div>
 
       <div class="modal-desc-box" id="modalDescValue">
@@ -2039,29 +2186,134 @@
   <script>
     const OS_RESOURCES = {
       "Assets Pipeline": [
-        { name: "OpenGameArt", tag: "OG", icon: "🎨", spec: "16x16 PNG Tiles", desc: "Open-source 2D/3D sprite repo & terrain tilemaps" },
-        { name: "Pixel Characters", tag: "PC", icon: "👾", spec: "32 Spritesheets", desc: "Animated character movement & combat frames" },
-        { name: "Overworld Tiles", tag: "OT", icon: "🗺️", spec: "256 Tile Grid", desc: "RPG overworld terrain & biome textures" }
+        { 
+          name: "OpenGameArt", 
+          tag: "OG", 
+          icon: "🎨", 
+          spec: "16x16 PNG Tiles", 
+          desc: "Open-source 2D/3D sprite repo & terrain tilemaps",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%230c1824' rx='8'/><path d='M12 28 L40 12 L68 28 L40 44 Z' fill='%232e7d32' stroke='%234caf50' stroke-width='2'/><path d='M12 28 L12 42 L40 58 L40 44 Z' fill='%231b5e20'/><path d='M68 28 L68 42 L40 58 L40 44 Z' fill='%23388e3c'/><path d='M12 48 L40 32 L68 48 L40 64 Z' fill='%230288d1' stroke='%2300e5ff' stroke-width='2'/><path d='M12 48 L12 62 L40 76 L40 64 Z' fill='%2301579b'/><path d='M68 48 L68 62 L40 76 L40 64 Z' fill='%23039be5'/><circle cx='40' cy='28' r='3' fill='%23ffe082'/></svg>"
+        },
+        { 
+          name: "Pixel Characters", 
+          tag: "PC", 
+          icon: "👾", 
+          spec: "32 Spritesheets", 
+          desc: "Animated character movement & combat frames",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23140f2d' rx='8'/><rect x='28' y='14' width='24' height='20' rx='4' fill='%23ff007f'/><rect x='32' y='20' width='16' height='6' rx='2' fill='%2300ffff'/><rect x='22' y='36' width='36' height='22' rx='4' fill='%23651fff'/><rect x='16' y='40' width='6' height='14' rx='2' fill='%2300e676'/><rect x='58' y='40' width='6' height='14' rx='2' fill='%2300e676'/><rect x='26' y='60' width='9' height='14' rx='2' fill='%23ffea00'/><rect x='45' y='60' width='9' height='14' rx='2' fill='%23ffea00'/><circle cx='40' cy='47' r='4' fill='%2300ffff'/></svg>"
+        },
+        { 
+          name: "Overworld Tiles", 
+          tag: "OT", 
+          icon: "🗺️", 
+          spec: "256 Tile Grid", 
+          desc: "RPG overworld terrain & biome textures",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23082016' rx='8'/><polygon points='20,55 35,22 50,55' fill='%2300b0ff' stroke='%2340c4ff' stroke-width='1.5'/><polygon points='38,65 54,28 70,65' fill='%2300e676' stroke='%23b9f6ca' stroke-width='1.5'/><polygon points='10,65 26,34 42,65' fill='%2300c853' stroke='%2369f0ae' stroke-width='1.5'/><circle cx='64' cy='18' r='7' fill='%23ffd600'/><path d='M0 64 Q 40 54 80 64 L80 80 L0 80 Z' fill='%231b5e20'/></svg>"
+        }
       ],
       "Engine Binary": [
-        { name: "Godot-Core", tag: "GC", icon: "⚙️", spec: "Vulkan 2D/3D", desc: "Node scene graph runtime & GDScript kernel" },
-        { name: "Physics Matrix", tag: "PM", icon: "🧮", spec: "60 FPS Collision", desc: "Sub-pixel physics & gravity collision solver" },
-        { name: "Audio Synthesizer", tag: "AS", icon: "🔊", spec: "PCM 8-Bit", desc: "Procedural sound effect generator & waveform synth" }
+        { 
+          name: "Godot-Core", 
+          tag: "GC", 
+          icon: "⚙️", 
+          spec: "Vulkan 2D/3D", 
+          desc: "Node scene graph runtime & GDScript kernel",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%230b1b2b' rx='8'/><circle cx='40' cy='40' r='28' fill='%23203347' stroke='%23478cbf' stroke-width='3'/><circle cx='40' cy='40' r='14' fill='%23478cbf'/><rect x='29' y='32' width='7' height='7' rx='2' fill='%23ffffff'/><rect x='44' y='32' width='7' height='7' rx='2' fill='%23ffffff'/><circle cx='32.5' cy='35.5' r='1.5' fill='%231b2838'/><circle cx='47.5' cy='35.5' r='1.5' fill='%231b2838'/><path d='M34 46 Q40 51 46 46' stroke='%23ffffff' stroke-width='2' fill='none'/></svg>"
+        },
+        { 
+          name: "Physics Matrix", 
+          tag: "PM", 
+          icon: "🧮", 
+          spec: "60 FPS Collision", 
+          desc: "Sub-pixel physics & gravity collision solver",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23190a28' rx='8'/><line x1='8' y1='70' x2='72' y2='70' stroke='%237c4dff' stroke-width='2'/><path d='M14 65 Q 40 12 66 65' fill='none' stroke='%2300e5ff' stroke-width='2' stroke-dasharray='4,3'/><circle cx='14' cy='65' r='6' fill='%23ff1744'/><circle cx='40' cy='24' r='8' fill='%2300e5ff'/><circle cx='66' cy='65' r='6' fill='%2376ff03'/><line x1='40' y1='24' x2='54' y2='34' stroke='%23ffff00' stroke-width='2'/></svg>"
+        },
+        { 
+          name: "Audio Synthesizer", 
+          tag: "AS", 
+          icon: "🔊", 
+          spec: "PCM 8-Bit", 
+          desc: "Procedural sound effect generator & waveform synth",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%230f1924' rx='8'/><path d='M8 40 Q 22 15 34 40 T 58 40 T 72 40' fill='none' stroke='%2300f0ff' stroke-width='3'/><line x1='16' y1='68' x2='16' y2='45' stroke='%23ff0055' stroke-width='4' stroke-linecap='round'/><line x1='28' y1='68' x2='28' y2='30' stroke='%23ff0055' stroke-width='4' stroke-linecap='round'/><line x1='40' y1='68' x2='40' y2='20' stroke='%2300ff66' stroke-width='4' stroke-linecap='round'/><line x1='52' y1='68' x2='52' y2='35' stroke='%2300ff66' stroke-width='4' stroke-linecap='round'/><line x1='64' y1='68' x2='64' y2='50' stroke='%23ffbb00' stroke-width='4' stroke-linecap='round'/></svg>"
+        }
       ],
       "2D Digital Art": [
-        { name: "LibreSprite", tag: "LS", icon: "🖌️", spec: ".ASE Animation", desc: "Pixel art editor with onion-skin layer timeline" },
-        { name: "Color Palettes", tag: "CP", icon: "🎭", spec: "Indexed 64 Color", desc: "Retro game palette swatches & color mapping" },
-        { name: "Sprite Exporter", tag: "SE", icon: "🎬", spec: "Atlas Packer", desc: "Automated texture atlas & spritesheet generator" }
+        { 
+          name: "LibreSprite", 
+          tag: "LS", 
+          icon: "🖌️", 
+          spec: ".ASE Animation", 
+          desc: "Pixel art editor with onion-skin layer timeline",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%231a1423' rx='8'/><rect x='14' y='14' width='52' height='52' rx='6' fill='%23281e39' stroke='%23ab47bc' stroke-width='2'/><rect x='22' y='22' width='10' height='10' rx='2' fill='%23ff4081'/><rect x='34' y='22' width='10' height='10' rx='2' fill='%2300e5ff'/><rect x='46' y='22' width='10' height='10' rx='2' fill='%2376ff03'/><rect x='22' y='34' width='10' height='10' rx='2' fill='%23ffd600'/><rect x='34' y='34' width='10' height='10' rx='2' fill='%23ffffff'/><rect x='46' y='34' width='10' height='10' rx='2' fill='%23ff6d00'/><polygon points='48,46 64,62 58,68 42,52' fill='%2300e676'/><circle cx='63' cy='67' r='3' fill='%23ff4081'/></svg>"
+        },
+        { 
+          name: "Color Palettes", 
+          tag: "CP", 
+          icon: "🎭", 
+          spec: "Indexed 64 Color", 
+          desc: "Retro game palette swatches & color mapping",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23121218' rx='8'/><circle cx='26' cy='26' r='11' fill='%23ff1744'/><circle cx='54' cy='26' r='11' fill='%2300e5ff'/><circle cx='26' cy='54' r='11' fill='%2376ff03'/><circle cx='54' cy='54' r='11' fill='%23ffd600'/><circle cx='40' cy='40' r='13' fill='%23d500f9' stroke='%23ffffff' stroke-width='2'/></svg>"
+        },
+        { 
+          name: "Sprite Exporter", 
+          tag: "SE", 
+          icon: "🎬", 
+          spec: "Atlas Packer", 
+          desc: "Automated texture atlas & spritesheet generator",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%230a1926' rx='8'/><rect x='10' y='10' width='60' height='60' rx='4' fill='%23132738' stroke='%2300f0ff' stroke-width='1.5' stroke-dasharray='3,3'/><rect x='14' y='14' width='24' height='24' rx='2' fill='%23ff0055' opacity='0.85'/><rect x='42' y='14' width='24' height='14' rx='2' fill='%2339ff14' opacity='0.85'/><rect x='42' y='32' width='24' height='34' rx='2' fill='%23ffe600' opacity='0.85'/><rect x='14' y='42' width='24' height='24' rx='2' fill='%2300e5ff' opacity='0.85'/></svg>"
+        }
       ],
       "Paint Software": [
-        { name: "Krita-API", tag: "KR", icon: "🎨", spec: ".ORA Canvas", desc: "Scriptable brush engine & vector path tools" },
-        { name: "Shader Canvas", tag: "SC", icon: "✨", spec: "GLSL Shader", desc: "Realtime post-processing & bloom effect pipeline" },
-        { name: "Texture Generator", tag: "TG", icon: "🖼️", spec: "Perlin Noise", desc: "Procedural tileable surface texture generator" }
+        { 
+          name: "Krita-API", 
+          tag: "KR", 
+          icon: "🎨", 
+          spec: ".ORA Canvas", 
+          desc: "Scriptable brush engine & vector path tools",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%231a0f1e' rx='8'/><path d='M14 66 C 24 30, 46 60, 66 18' stroke='%2300ffff' stroke-width='6' stroke-linecap='round' fill='none'/><path d='M18 70 C 34 38, 52 64, 70 28' stroke='%23ff007f' stroke-width='4' stroke-linecap='round' fill='none'/><circle cx='66' cy='18' r='5' fill='%23ffffff'/><circle cx='26' cy='26' r='9' fill='%23ffab00'/></svg>"
+        },
+        { 
+          name: "Shader Canvas", 
+          tag: "SC", 
+          icon: "✨", 
+          spec: "GLSL Shader", 
+          desc: "Realtime post-processing & bloom effect pipeline",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23050515' rx='8'/><line x1='0' y1='20' x2='80' y2='20' stroke='%23ff007f' stroke-width='1' opacity='0.4'/><line x1='0' y1='40' x2='80' y2='40' stroke='%2300f0ff' stroke-width='1' opacity='0.6'/><line x1='0' y1='60' x2='80' y2='60' stroke='%2339ff14' stroke-width='1' opacity='0.4'/><polygon points='40,12 68,68 12,68' fill='none' stroke='%2300f0ff' stroke-width='3'/><circle cx='40' cy='46' r='12' fill='%23ff007f' opacity='0.75'/></svg>"
+        },
+        { 
+          name: "Texture Generator", 
+          tag: "TG", 
+          icon: "🖼️", 
+          spec: "Perlin Noise", 
+          desc: "Procedural tileable surface texture generator",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23182218' rx='8'/><circle cx='25' cy='25' r='18' fill='%232e7d32' opacity='0.7'/><circle cx='55' cy='30' r='22' fill='%23388e3c' opacity='0.6'/><circle cx='35' cy='55' r='20' fill='%231b5e20' opacity='0.8'/><circle cx='60' cy='60' r='15' fill='%2381c784' opacity='0.5'/><path d='M10 40 Q 30 20 50 45 T 75 35' stroke='%23a5d6a7' stroke-width='2' fill='none'/></svg>"
+        }
       ],
       "3D Model Pipeline": [
-        { name: "Unity-Assets", tag: "UN", icon: "📦", spec: ".FBX / .GLTF", desc: "Low-poly 3D mesh model converter & PBR textures" },
-        { name: "PBR Materials", tag: "PB", icon: "💎", spec: "4K Shader Maps", desc: "Normal, roughness, & metallic texture maps" },
-        { name: "Voxel Engine", tag: "VE", icon: "🧊", spec: "64x64 Volumetric", desc: "Blocky voxel raycasting & destructible matrix" }
+        { 
+          name: "Unity-Assets", 
+          tag: "UN", 
+          icon: "📦", 
+          spec: ".FBX / .GLTF", 
+          desc: "Low-poly 3D mesh model converter & PBR textures",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23111822' rx='8'/><polygon points='40,14 68,28 68,58 40,72 12,58 12,28' fill='%231a293a' stroke='%2300e5ff' stroke-width='2'/><line x1='40' y1='14' x2='40' y2='72' stroke='%2300e5ff' stroke-width='1.5'/><line x1='12' y1='28' x2='68' y2='58' stroke='%2300e5ff' stroke-width='1' stroke-dasharray='2,2'/><line x1='68' y1='28' x2='12' y2='58' stroke='%2300e5ff' stroke-width='1' stroke-dasharray='2,2'/><circle cx='40' cy='43' r='5' fill='%23ff007f'/></svg>"
+        },
+        { 
+          name: "PBR Materials", 
+          tag: "PB", 
+          icon: "💎", 
+          spec: "4K Shader Maps", 
+          desc: "Normal, roughness, & metallic texture maps",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><defs><radialGradient id='pbrG' cx='35%' cy='35%' r='65%'><stop offset='0%' stop-color='%23ffffff'/><stop offset='30%' stop-color='%2300f0ff'/><stop offset='70%' stop-color='%23005577'/><stop offset='100%' stop-color='%2302111a'/></radialGradient></defs><rect width='80' height='80' fill='%23091016' rx='8'/><circle cx='40' cy='40' r='26' fill='url(%23pbrG)' stroke='%2339ff14' stroke-width='1.5'/><ellipse cx='32' cy='28' rx='8' ry='5' fill='%23ffffff' opacity='0.6'/></svg>"
+        },
+        { 
+          name: "Voxel Engine", 
+          tag: "VE", 
+          icon: "🧊", 
+          spec: "64x64 Volumetric", 
+          desc: "Blocky voxel raycasting & destructible matrix",
+          image: "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 80'><rect width='80' height='80' fill='%23120c1f' rx='8'/><polygon points='40,12 62,24 40,36 18,24' fill='%2300e5ff' stroke='%23ffffff' stroke-width='1'/><polygon points='18,24 40,36 40,60 18,48' fill='%230091ea'/><polygon points='62,24 40,36 40,60 62,48' fill='%2300b0ff'/><polygon points='40,40 62,52 40,64 18,52' fill='%23d500f9' opacity='0.8'/><polygon points='18,52 40,64 40,76 18,64' fill='%23aa00ff' opacity='0.8'/><polygon points='62,52 40,64 40,76 62,64' fill='%237200ca' opacity='0.8'/></svg>"
+        }
       ]
     };
 
@@ -2288,7 +2540,10 @@
               return `
                 <div class="resource-card ${isSelected && !isBatchMode ? 'selected' : ''} ${isBatchSelected ? 'batch-selected' : ''}" onclick="${clickFn}">
                   ${isBatchMode ? `<div class="batch-checkbox ${isBatchSelected ? 'checked' : ''}">${isBatchSelected ? '✓' : ''}</div>` : ''}
-                  <div class="resource-icon">${item.icon}</div>
+                  <div class="resource-thumb-box">
+                    <img src="${item.image || ''}" alt="${item.name}" class="resource-thumb-img" loading="lazy" />
+                    <span class="resource-thumb-icon-overlay">${item.icon}</span>
+                  </div>
                   <div class="resource-name" title="${item.name}">${item.name}</div>
                   <div class="resource-tag">${item.tag}</div>
                 </div>
@@ -2309,7 +2564,10 @@
               return `
                 <div class="resource-list-item ${isSelected && !isBatchMode ? 'selected' : ''} ${isBatchSelected ? 'batch-selected' : ''}" onclick="${clickFn}">
                   ${isBatchMode ? `<div class="batch-checkbox ${isBatchSelected ? 'checked' : ''}">${isBatchSelected ? '✓' : ''}</div>` : ''}
-                  <div class="resource-list-icon">${item.icon}</div>
+                  <div class="resource-list-thumb-box">
+                    <img src="${item.image || ''}" alt="${item.name}" class="resource-list-thumb-img" loading="lazy" />
+                    <span class="resource-list-icon-badge">${item.icon}</span>
+                  </div>
                   <div class="resource-list-info">
                     <div class="resource-list-title">
                       <span>${item.name}</span>
@@ -2334,7 +2592,15 @@
           document.getElementById('selectedAssetSpec').textContent = found.spec;
 
           if (showModal) {
-            document.getElementById('modalIcon').textContent = found.icon;
+            if (document.getElementById('modalIcon')) document.getElementById('modalIcon').textContent = found.icon;
+            if (document.getElementById('modalAssetImage')) {
+              document.getElementById('modalAssetImage').src = found.image || '';
+              document.getElementById('modalAssetImage').alt = found.name;
+            }
+            if (document.getElementById('modalAssetPreviewLarge')) {
+              document.getElementById('modalAssetPreviewLarge').src = found.image || '';
+              document.getElementById('modalAssetPreviewLarge').alt = found.name;
+            }
             document.getElementById('modalAssetName').textContent = found.name;
             document.getElementById('modalCategoryTag').textContent = `${cat.toUpperCase()} • TAG: [${found.tag}]`;
             document.getElementById('modalSpecValue').textContent = found.spec;
@@ -2380,6 +2646,20 @@
     });
 
     function openResourceModal() {
+      if (activeAsset) {
+        if (document.getElementById('modalIcon')) document.getElementById('modalIcon').textContent = activeAsset.icon;
+        if (document.getElementById('modalAssetImage')) {
+          document.getElementById('modalAssetImage').src = activeAsset.image || '';
+          document.getElementById('modalAssetImage').alt = activeAsset.name;
+        }
+        if (document.getElementById('modalAssetPreviewLarge')) {
+          document.getElementById('modalAssetPreviewLarge').src = activeAsset.image || '';
+          document.getElementById('modalAssetPreviewLarge').alt = activeAsset.name;
+        }
+        document.getElementById('modalAssetName').textContent = activeAsset.name;
+        document.getElementById('modalSpecValue').textContent = activeAsset.spec;
+        document.getElementById('modalDescValue').textContent = activeAsset.desc;
+      }
       document.getElementById('resourceModal').classList.add('active');
     }
 
